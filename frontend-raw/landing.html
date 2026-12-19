@@ -1,0 +1,342 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NetWorth — No-Ask Runway &amp; Trip Vaults</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent-food': '#9A5204',
+        'accent-food-bg': '#FEF3C7',
+        'accent-leisure': '#7C3AED',
+        'accent-leisure-bg': '#EDE9FE',
+        'accent-stationery': '#0369A1',
+        'accent-stationery-bg': '#E0F2FE',
+        'accent-transport': '#9D174D',
+        'accent-transport-bg': '#FCE7F3',
+        'success': '#15803D',
+        'success-bg': '#DCFCE7',
+        'warning': '#B45309',
+        'warning-bg': '#FEF3C7',
+        'light-primary': '#005F38',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#157A4B',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#2D4E39',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D4FADE',
+        'light-on-secondary-container': '#0F2919',
+        'light-tertiary': '#8B373D',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDADA',
+        'light-on-tertiary-container': '#40000B',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#410002',
+        'light-background': '#F6FBF4',
+        'light-on-background': '#111612',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#E5E9E3',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F7F2',
+        'light-surface-container': '#EBF0EA',
+        'light-surface-container-high': '#E1E7E0',
+        'light-surface-container-highest': '#D5DDD4',
+        'light-on-surface': '#111612',
+        'light-surface-variant': '#DAE6DA',
+        'light-on-surface-variant': '#253027',
+        'light-outline': '#4B574D',
+        'light-outline-variant': '#C5D0C6',
+        'light-inverse-surface': '#181D19',
+        'light-inverse-on-surface': '#EDF2EB',
+        'light-inverse-primary': '#7ED9A1',
+        'dark-primary': '#7ED9A1',
+        'dark-on-primary': '#00391F',
+        'dark-primary-container': '#157A4B',
+        'dark-on-primary-container': '#A9FFC7',
+        'dark-secondary': '#ABCFB4',
+        'dark-on-secondary': '#163724',
+        'dark-secondary-container': '#2D4E39',
+        'dark-on-secondary-container': '#D4FADE',
+        'dark-tertiary': '#FFB3B5',
+        'dark-on-tertiary': '#5E151E',
+        'dark-tertiary-container': '#A94E54',
+        'dark-on-tertiary-container': '#FFE6E6',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101511',
+        'dark-on-background': '#DFE4DD',
+        'dark-surface': '#181D19',
+        'dark-surface-dim': '#101511',
+        'dark-surface-bright': '#353A36',
+        'dark-surface-container-lowest': '#0A0F0C',
+        'dark-surface-container-low': '#181D19',
+        'dark-surface-container': '#1C211D',
+        'dark-surface-container-high': '#262B27',
+        'dark-surface-container-highest': '#313632',
+        'dark-on-surface': '#DFE4DD',
+        'dark-surface-variant': '#3F4941',
+        'dark-on-surface-variant': '#BEC9BF',
+        'dark-outline': '#88948A',
+        'dark-outline-variant': '#3F4941',
+        'dark-inverse-surface': '#DFE4DD',
+        'dark-inverse-on-surface': '#2D322D',
+        'dark-inverse-primary': '#006D40',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="min-h-[1024px] bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Sticky Global Site Header -->
+    <header class="sticky top-0 z-30 bg-light-surface dark:bg-dark-surface border-b border-light-outline-variant dark:border-dark-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-md sm:px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-md">
+        <a href="../networth-landing/NetWorthLanding.html" class="flex items-center gap-gutter-sm">
+          <div class="w-9 h-9 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">account_balance_wallet</span>
+          </div>
+          <div>
+            <p class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">NetWorth</p>
+            <p class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">No-Ask Runway &amp; Trip Vaults</p>
+          </div>
+        </a>
+
+        <nav aria-label="Landing navigation" class="hidden md:flex items-center gap-gutter-md">
+          <a href="#features" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface hover:text-light-primary dark:hover:text-dark-primary">3-Wedge System</a>
+          <a href="#runway" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface hover:text-light-primary dark:hover:text-dark-primary">No-Ask Runway</a>
+          <a href="../networth-dashboard/NetWorthDashboard.html" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface hover:text-light-primary dark:hover:text-dark-primary">Live Demo</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm">
+          <span class="hidden sm:inline-flex items-center gap-gutter-xs font-mono text-mono-sm bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container px-gutter-sm py-gutter-xs rounded-sm tabular-nums" data-design-text-token="mono-sm">
+            No-Ask Runway: 28d
+          </span>
+          <button id="theme-toggle" type="button" aria-label="Toggle dark or light mode" class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">contrast</span>
+          </button>
+          <a href="../networth-auth/NetWorthAuth.html" class="inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:bg-light-primary-container">
+            <span data-design-text-token="label-lg">Start Demo</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <!-- Hero Section (mapped from hero-bg.jpg slot) -->
+      <section class="border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface">
+        <div class="max-w-7xl mx-auto px-gutter-md sm:px-gutter-lg py-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-center">
+          <div class="lg:col-span-7 flex flex-col gap-gutter-md">
+            <div class="flex flex-wrap items-center gap-gutter-xs">
+              <span class="font-mono text-mono-sm bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="mono-sm">EC1 Student Budget Coach</span>
+              <span class="font-mono text-mono-sm bg-success-bg text-success px-gutter-sm py-gutter-xs rounded-sm" data-design-text-token="mono-sm">Deterministic Ledger</span>
+              <span class="font-mono text-mono-sm bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="mono-sm">Mocked Data</span>
+            </div>
+
+            <h1 class="font-display text-display-lg-mobile md:text-display-lg text-light-on-surface dark:text-dark-on-surface text-balance" data-design-text-token="display-lg">
+              NetWorth: Fund Trips &amp; Fests. Zero Parent Begging.
+            </h1>
+
+            <p class="font-body text-body-lg text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-lg">
+              Built for college students managing monthly allowances, UPI splits, and side-gigs. Lock cash inside anti-raid Trip Vaults, track your No-Ask Runway, and see the real opportunity cost before every impulse buy.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs">
+              <a href="../networth-auth/NetWorthAuth.html" class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:bg-light-primary-container">
+                <span data-design-text-token="label-lg">Open Student Onboarding</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </a>
+              <a href="../networth-dashboard/NetWorthDashboard.html" class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-lg hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low">
+                <span data-design-text-token="label-lg">Explore /dashboard</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Hero Right Preview Card -->
+          <div class="lg:col-span-5">
+            <article class="rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-background dark:bg-dark-background p-gutter-md flex flex-col gap-gutter-md">
+              <header class="flex items-center justify-between border-b border-light-outline-variant dark:border-dark-outline-variant pb-gutter-sm">
+                <span class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Semester Snapshot</span>
+                <span class="font-mono text-mono-sm text-success bg-success-bg px-gutter-sm py-gutter-xs rounded-sm tabular-nums" data-design-text-token="mono-sm">PII-Redacted</span>
+              </header>
+              <div class="grid grid-cols-2 gap-gutter-sm">
+                <div class="p-gutter-sm rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface">
+                  <p class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">No-Ask Runway</p>
+                  <p class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="headline-md">28 Days</p>
+                </div>
+                <div class="p-gutter-sm rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface">
+                  <p class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Safe Daily Spend</p>
+                  <p class="font-headline text-headline-md text-light-primary dark:text-dark-primary tabular-nums" data-design-text-token="headline-md">$14.20</p>
+                </div>
+              </div>
+              <div class="p-gutter-sm rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface flex items-center gap-gutter-xs" data-design-text-token="label-lg">
+                    <span class="material-symbols-outlined text-[16px] text-light-primary dark:text-dark-primary" aria-hidden="true">lock</span>
+                    Goa Fest Trip Vault
+                  </span>
+                  <span class="font-mono text-mono-sm text-light-primary dark:text-dark-primary tabular-nums" data-design-text-token="mono-sm">$195 / $250</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high overflow-hidden">
+                  <div class="h-full bg-light-primary dark:bg-dark-primary rounded-full" style="width: 78%;"></div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3-Wedge Overview -->
+      <section id="features" class="max-w-7xl mx-auto px-gutter-md sm:px-gutter-lg py-gutter-xl flex flex-col gap-gutter-lg">
+        <div>
+          <h2 class="font-headline text-headline-lg text-light-on-background dark:text-dark-on-background" data-design-text-token="headline-lg">Three Economics Wedges That Keep You Independent</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">Every rupee or dollar is tracked in a deterministic ledger—no guesswork, no parent bailouts.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md items-stretch">
+          <article class="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm h-full">
+            <div class="w-10 h-10 rounded bg-success-bg text-success flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">shield</span>
+            </div>
+            <h3 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">1. No-Ask Runway</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">Knows exactly how many days your liquid balance lasts before next allowance or gig payout, calculating your Safe Daily Spend automatically.</p>
+          </article>
+
+          <article class="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm h-full">
+            <div class="w-10 h-10 rounded bg-accent-stationery-bg text-accent-stationery flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">lock</span>
+            </div>
+            <h3 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">2. Ring-Fenced Trip Vaults</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">Lock funds for college fests, weekend treks, and hackathons with anti-raid cooldowns and a Micro-Earn Bridge to close shortfalls.</p>
+          </article>
+
+          <article class="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm h-full">
+            <div class="w-10 h-10 rounded bg-accent-food-bg text-accent-food flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">compare_arrows</span>
+            </div>
+            <h3 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">3. Need / Want Counterfactual</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">Before spending on late-night takeout or merch, see how many days of runway or Trip Vault progress that purchase costs.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- No-Ask Runway Explainer (mapped from about-img.png slot) -->
+      <section id="runway" class="border-t border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface">
+        <div class="max-w-7xl mx-auto px-gutter-md sm:px-gutter-lg py-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-center">
+          <div class="lg:col-span-6 rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-background dark:bg-dark-background p-gutter-lg flex flex-col gap-gutter-md">
+            <span class="font-mono text-mono-sm text-light-primary dark:text-dark-primary" data-design-text-token="mono-sm">NO-ASK FORMULA</span>
+            <p class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">
+              (Liquid Cash − Locked Vaults − Fixed Bills) ÷ Days Left = Safe Daily Spend
+            </p>
+            <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant dark:border-dark-outline-variant pt-gutter-sm">
+              <div class="flex items-center justify-between">
+                <span class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">Liquid Balance</span>
+                <span class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="mono-sm">$420.00</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">Protected Trip Vaults</span>
+                <span class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="mono-sm">−$195.00</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">Safe Spendable Pool (16 days)</span>
+                <span class="font-mono text-mono-sm text-success tabular-nums" data-design-text-token="mono-sm">$225.00 ($14.06/day)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 flex flex-col gap-gutter-md">
+            <h2 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-lg">Built for Campus Reality, Not Wall Street</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">
+              Tracks UPI transfers, cash canteen splits, hostel mess bills, and peer IOUs. Includes PII-redacted SMS import so your phone number and bank account never leave your device.
+            </p>
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <a href="../networth-auth/NetWorthAuth.html" class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg">
+                <span data-design-text-token="label-lg">Try Demo Student Data</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="border-t border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface py-gutter-md">
+      <div class="max-w-7xl mx-auto px-gutter-md sm:px-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-sm">
+        <p class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">NetWorth • EC1 Student Budget Coach • No-Ask Runway &amp; Trip Vaults</p>
+        <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="mono-sm">Deterministic Ledger v1.0</span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      document.getElementById('theme-toggle').addEventListener('click', function () {
+        document.documentElement.classList.toggle('dark');
+      });
+    })();
+  </script>
+
+
+</body></html>
