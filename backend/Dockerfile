@@ -13,9 +13,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 WORKDIR /src
 COPY CMakeLists.txt ./
 COPY src/ ./src/
+COPY tests/ ./tests/
 
 RUN cmake -S . -B /build -G Ninja -DCMAKE_BUILD_TYPE=Release \
-  && cmake --build /build --parallel
+  && cmake --build /build --parallel \
+  && ctest --test-dir /build --output-on-failure
 
 FROM debian:bookworm-slim AS runtime
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -26,3 +28,18 @@ WORKDIR /app
 COPY --from=builder /build/networth_cli /app/networth_cli
 
 ENTRYPOINT ["/app/networth_cli"]
+
+FROM emscripten/emsdk:3.1.73 AS wasm-builder
+
+WORKDIR /src
+COPY CMakeLists.txt ./
+COPY src/ ./src/
+COPY tests/ ./tests/
+
+RUN emcmake cmake -S . -B /build-wasm -DCMAKE_BUILD_TYPE=Release \
+  && cmake --build /build-wasm --parallel \
+  && ls -lh /build-wasm/networth_wasm.js /build-wasm/networth_wasm.wasm \
+  && echo '{"type":"module"}' > /build-wasm/package.json \
+  && node /src/tests/wasm_smoke.mjs
+
+CMD ["sh", "-c", "mkdir -p /out && cp /build-wasm/networth_wasm.js /build-wasm/networth_wasm.wasm /out/ && ls -lh /out"]

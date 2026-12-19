@@ -6,3 +6,24 @@ services:
       target: runtime
     container_name: networth-cpp
     init: true
+
+  networth-test:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: builder
+    container_name: networth-test
+    profiles: ["test"]
+    command: ["ctest", "--test-dir", "/build", "--output-on-failure"]
+    init: true
+
+  networth-wasm:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: wasm-builder
+    container_name: networth-wasm
+    profiles: ["wasm"]
+    volumes:
+      - ./dist:/out
+    init: true
