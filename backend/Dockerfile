@@ -7,6 +7,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
     clang \
     cmake \
+    libcurl4-openssl-dev \
     ninja-build \
   && rm -rf /var/lib/apt/lists/*
 
@@ -21,11 +22,14 @@ RUN cmake -S . -B /build -G Ninja -DCMAKE_BUILD_TYPE=Release \
 
 FROM debian:bookworm-slim AS runtime
 RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
+    libcurl4 \
     libstdc++6 \
   && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 COPY --from=builder /build/networth_cli /app/networth_cli
+COPY --from=builder /build/networth_server /app/networth_server
 
 ENTRYPOINT ["/app/networth_cli"]
 

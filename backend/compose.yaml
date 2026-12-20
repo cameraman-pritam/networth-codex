@@ -7,6 +7,22 @@ services:
     container_name: networth-cpp
     init: true
 
+  networth-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+    container_name: networth-api
+    profiles: ["api"]
+    entrypoint: ["/app/networth_server"]
+    ports:
+      - "8080:8080"
+    environment:
+      - PORT=8080
+      - AI_API_URL=${AI_API_URL:-}
+      - AI_API_KEY=${AI_API_KEY:-}
+    init: true
+
   networth-test:
     build:
       context: .

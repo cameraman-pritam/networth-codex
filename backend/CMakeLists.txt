@@ -5,7 +5,10 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-add_library(networth_core STATIC src/engine.cpp)
+add_library(networth_core STATIC
+  src/engine.cpp
+  src/ai_bridge.cpp
+)
 target_include_directories(networth_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
@@ -25,6 +28,7 @@ if(EMSCRIPTEN)
     -flto
     -fno-exceptions
     --bind
+    -sFETCH=1
     -sMODULARIZE=1
     -sEXPORT_ES6=1
     -sEXPORT_NAME=createNetWorthEngine
@@ -40,9 +44,18 @@ if(EMSCRIPTEN)
 else()
   target_compile_options(networth_core PRIVATE -O2)
 
+  find_package(CURL REQUIRED)
+
   add_executable(networth_cli src/main.cpp)
   target_link_libraries(networth_cli PRIVATE networth_core)
   target_compile_options(networth_cli PRIVATE -O2 -Wall -Wextra -Wpedantic -fno-exceptions)
+
+  add_executable(networth_server
+    src/server.cpp
+    src/http_client.cpp
+  )
+  target_link_libraries(networth_server PRIVATE networth_core CURL::libcurl)
+  target_compile_options(networth_server PRIVATE -O2 -Wall -Wextra -Wpedantic -fno-exceptions)
 
   enable_testing()
   add_executable(networth_tests tests/test_engine.cpp)

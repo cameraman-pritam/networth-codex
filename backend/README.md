@@ -27,7 +27,20 @@ docker compose run --rm networth-cpp
 docker compose --profile test run --rm networth-test
 ```
 
-### 3. Build & Export the Emscripten WASM Bundle
+### 3. Run the Optional AI API Proxy Server
+
+Starts the C++ HTTP proxy (`networth_server` on port `8080`) that injects `AI_API_KEY` server-side and forwards scrubbed payloads over HTTPS (`libcurl`). Runs gracefully offline if `AI_API_KEY` is unset:
+
+```bash
+AI_API_URL="https://api.example.com/v1/propose" AI_API_KEY="your-key" \
+  docker compose --profile api up --build
+```
+
+Endpoints:
+- `GET /health`
+- `POST /api/networth/ai-propose`
+
+### 4. Build & Export the Emscripten WASM Bundle
 
 Compiles the C++20 engine to WebAssembly, runs the Node.js ES-module smoke test (`tests/wasm_smoke.mjs`), and writes the browser-ready artifacts to `backend/dist/`:
 
@@ -89,8 +102,10 @@ The Emscripten build (`CMakeLists.txt`) is tuned for minimal browser overhead:
 
 ## Project Structure
 
-- `src/engine.hpp`, `src/engine.cpp` — Deterministic integer-paise algorithms & adaptive closed-loop updates
-- `src/wasm_bindings.cpp` — Emscripten Embind JS/ES6 bindings
+- `src/engine.hpp`, `src/engine.cpp` — Deterministic integer-paise algorithms, PII scrubber (UPI/card/phone/email/OTP), & adaptive closed-loop updates
+- `src/ai_bridge.hpp`, `src/ai_bridge.cpp` — Modular AI request builder (`prepare_ai_proposal_request`) & strict JSON/Action-Gate validator (`parse_and_validate_ai_proposal`)
+- `src/http_client.hpp`, `src/http_client.cpp`, `src/server.cpp` — Native `libcurl` HTTPS client & same-origin proxy server (`networth_server`)
+- `src/wasm_bindings.cpp` — Emscripten Embind JS/ES6 bindings + `emscripten_fetch` transport
 - `src/main.cpp` — Native CLI demo
 - `tests/test_engine.cpp` — C++ unit tests (`ctest`)
 - `tests/wasm_smoke.mjs` — Node.js WASM ES-module smoke test
