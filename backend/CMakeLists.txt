@@ -39,6 +39,30 @@ if(EMSCRIPTEN)
     -sMAXIMUM_MEMORY=16777216
     -sSTACK_SIZE=65536
     -sASSERTIONS=0
+    -sDYNAMIC_EXECUTION=0
+    -sNO_EXIT_RUNTIME=1
+  )
+
+  add_executable(networth_wasm_worker src/wasm_bindings.cpp)
+  target_link_libraries(networth_wasm_worker PRIVATE networth_core)
+  target_compile_options(networth_wasm_worker PRIVATE -Oz -flto -fno-exceptions)
+  target_link_options(networth_wasm_worker PRIVATE
+    -Oz
+    -flto
+    -fno-exceptions
+    --bind
+    -sFETCH=1
+    -sMODULARIZE=1
+    -sEXPORT_ES6=1
+    -sEXPORT_NAME=createNetWorthEngine
+    -sENVIRONMENT=web,worker
+    -sFILESYSTEM=0
+    -sINITIAL_MEMORY=1048576
+    -sALLOW_MEMORY_GROWTH=1
+    -sMAXIMUM_MEMORY=16777216
+    -sSTACK_SIZE=65536
+    -sASSERTIONS=0
+    -sDYNAMIC_EXECUTION=0
     -sNO_EXIT_RUNTIME=1
   )
 else()

@@ -42,8 +42,8 @@ COPY tests/ ./tests/
 
 RUN emcmake cmake -S . -B /build-wasm -DCMAKE_BUILD_TYPE=Release \
   && cmake --build /build-wasm --parallel \
-  && ls -lh /build-wasm/networth_wasm.js /build-wasm/networth_wasm.wasm \
+  && ls -lh /build-wasm/networth_wasm.js /build-wasm/networth_wasm.wasm /build-wasm/networth_wasm_worker.js /build-wasm/networth_wasm_worker.wasm \
   && echo '{"type":"module"}' > /build-wasm/package.json \
   && node /src/tests/wasm_smoke.mjs
 
-CMD ["sh", "-c", "mkdir -p /out && cp /build-wasm/networth_wasm.js /build-wasm/networth_wasm.wasm /out/ && ls -lh /out"]
+CMD ["sh", "-c", "mkdir -p /out /worker_out && cp /build-wasm/networth_wasm.js /build-wasm/networth_wasm.wasm /out/ && cp /build-wasm/networth_wasm_worker.js /build-wasm/networth_wasm_worker.wasm /worker_out/ && ls -lh /out /worker_out"]

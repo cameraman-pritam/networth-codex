@@ -43,4 +43,5 @@ services:
     profiles: ["wasm"]
     volumes:
       - ../frontend-main/public/wasm:/out
+      - ../worker/src/wasm:/worker_out
     init: true
