@@ -2,48 +2,46 @@ import { useRef, useState } from "react";
 import { Link } from "react-router";
 import Icon from "../components/Icon";
 import { useCurrency } from "../context/useCurrency";
-import { INITIAL_TRACKER_ENTRIES } from "../data/mockData";
+import { useLedger } from "../context/useLedger";
 
 const FILTERS = ["All", "Digital", "Cash", "Split", "Refund"];
 
 export default function TrackerPage() {
   const { currency, formatAmount } = useCurrency();
-  const [items, setItems] = useState(INITIAL_TRACKER_ENTRIES);
+  const { entries, addEntry, deleteEntry, synced, wasmReady, syncErr } =
+    useLedger();
   const [filt, setFilt] = useState("All");
   const [merch, setMerch] = useState("");
   const [ch, setCh] = useState("Digital");
   const [amt, setAmt] = useState("");
+  const [busy, setBusy] = useState(false);
   const [expMsg, setExpMsg] = useState(false);
+  const [err, setErr] = useState("");
   const panelRef = useRef(null);
 
-  const list = filt === "All" ? items : items.filter((x) => x.channel === filt);
+  const list =
+    filt === "All" ? entries : entries.filter((x) => x.channel === filt);
 
-  function onAdd(e) {
+  async function onAdd(e) {
     e.preventDefault();
     const num = Number.parseFloat(amt);
     if (!merch.trim() || Number.isNaN(num) || num <= 0) return;
 
-    const credit = ch === "Refund";
-    let cls = "bg-light-surface-container-low text-light-on-surface";
-    if (ch === "Digital") cls = "bg-accent-food-bg text-accent-food";
-    else if (ch === "Cash")
-      cls = "bg-accent-stationery-bg text-accent-stationery";
-    else if (ch === "Split") cls = "bg-accent-leisure-bg text-accent-leisure";
-    else if (ch === "Refund") cls = "bg-success-bg text-success";
-
-    const row = {
-      id: `t-${Date.now()}`,
-      title: merch.trim(),
-      meta: `${ch} • Added just now`,
-      channel: ch,
-      tag: credit ? "Refund" : `${ch} • Logged`,
-      tagClass: cls,
-      amount: num / currency.rateFromUsd,
-      isCredit: credit,
-    };
-    setItems((prev) => [row, ...prev]);
-    setMerch("");
-    setAmt("");
+    setBusy(true);
+    setErr("");
+    try {
+      await addEntry({
+        title: merch,
+        channel: ch,
+        amount: num / currency.rateFromUsd,
+      });
+      setMerch("");
+      setAmt("");
+    } catch (ex) {
+      setErr(ex?.message || "Could not save entry.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -54,9 +52,14 @@ export default function TrackerPage() {
             <span className="font-mono text-mono-sm bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm py-gutter-xs rounded-sm">
               Ledger
             </span>
-            <span className="font-mono text-mono-sm bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container px-gutter-sm py-gutter-xs rounded-sm">
-              Minimal data
+            <span className="font-mono text-mono-sm bg-light-secondary-container dark:bg-mocha-lavender/15 text-light-on-secondary-container dark:text-mocha-lavender px-gutter-sm py-gutter-xs rounded-sm">
+              {synced ? "Cloud synced" : "Sample preview"}
             </span>
+            {wasmReady ? (
+              <span className="font-mono text-mono-sm bg-success-bg text-success dark:bg-mocha-teal/15 dark:text-mocha-teal px-gutter-sm py-gutter-xs rounded-sm">
+                WASM ready
+              </span>
+            ) : null}
           </div>
           <h1 className="font-display text-display-lg-mobile md:text-display-lg text-light-on-background dark:text-dark-on-background">
             Expense Ledger
@@ -79,7 +82,7 @@ export default function TrackerPage() {
             onClick={() =>
               panelRef.current?.scrollIntoView({ behavior: "smooth" })
             }
-            className="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface border border-light-primary dark:border-dark-primary font-label text-label-lg cursor-pointer"
+            className="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface border border-light-primary dark:border-mocha-mauve font-label text-label-lg cursor-pointer"
           >
             <Icon name="compare_arrows" />
             <span>Check trade-off</span>
@@ -90,6 +93,12 @@ export default function TrackerPage() {
       {expMsg ? (
         <div className="rounded border border-light-primary dark:border-dark-primary bg-light-secondary-container dark:bg-dark-secondary-container px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-secondary-container dark:text-dark-on-secondary-container">
           CSV export styling is ready — file generation will be wired up next.
+        </div>
+      ) : null}
+
+      {err || syncErr ? (
+        <div className="rounded border border-light-error dark:border-dark-error bg-light-error-container dark:bg-dark-error-container px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-error-container dark:text-dark-on-error-container">
+          {err || syncErr}
         </div>
       ) : null}
 
@@ -143,10 +152,11 @@ export default function TrackerPage() {
           </label>
           <button
             type="submit"
-            className="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:bg-light-primary-container cursor-pointer"
+            disabled={busy}
+            className="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:bg-light-primary-container cursor-pointer disabled:opacity-60"
           >
             <Icon name="add" />
-            <span>Add entry</span>
+            <span>{busy ? "Saving..." : "Add entry"}</span>
           </button>
         </form>
       </section>
@@ -158,7 +168,7 @@ export default function TrackerPage() {
               const on = filt === f;
               const lbl =
                 f === "All"
-                  ? `All (${items.length})`
+                  ? `All (${entries.length})`
                   : f === "Split"
                     ? "Splits"
                     : f === "Refund"
@@ -193,15 +203,25 @@ export default function TrackerPage() {
                   >
                     {row.tag}
                   </span>
-                  <span
-                    className={`font-mono text-mono-sm tabular-nums ${
-                      row.isCredit
-                        ? "text-success"
-                        : "text-light-on-surface dark:text-dark-on-surface"
-                    }`}
-                  >
-                    {formatAmount(row.amount, { showSign: row.isCredit })}
-                  </span>
+                  <div className="flex items-center gap-gutter-xs">
+                    <span
+                      className={`font-mono text-mono-sm tabular-nums ${
+                        row.isCredit
+                          ? "text-success dark:text-mocha-green"
+                          : "text-light-on-surface dark:text-dark-on-surface"
+                      }`}
+                    >
+                      {formatAmount(row.amount, { showSign: row.isCredit })}
+                    </span>
+                    <button
+                      type="button"
+                      aria-label={`Delete ${row.title}`}
+                      onClick={() => deleteEntry(row.id)}
+                      className="text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-error dark:hover:text-dark-error cursor-pointer"
+                    >
+                      <Icon name="close" className="text-[16px]" />
+                    </button>
+                  </div>
                 </div>
                 <h2 className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
                   {row.title}
@@ -217,7 +237,7 @@ export default function TrackerPage() {
         <aside className="lg:col-span-4 bg-light-surface dark:bg-dark-surface border border-dashed border-light-outline dark:border-dark-outline rounded-md p-gutter-md flex flex-col gap-gutter-sm text-center items-center">
           <Icon
             name="upload_file"
-            className="text-[28px] text-light-primary dark:text-dark-primary"
+            className="text-[28px] text-light-primary dark:text-mocha-mauve"
           />
           <h2 className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
             Import CSV or SMS notes
@@ -226,7 +246,7 @@ export default function TrackerPage() {
             Drop a statement or paste short notes. Handles, long numbers, and
             code tokens are stripped before parsing.
           </p>
-          <span className="font-mono text-mono-sm bg-light-surface-container-low dark:bg-dark-surface-container-low px-gutter-sm py-gutter-xs rounded-sm border border-light-outline-variant dark:border-dark-outline-variant">
+          <span className="font-mono text-mono-sm bg-light-surface-container-low dark:bg-mocha-sky/15 px-gutter-sm py-gutter-xs rounded-sm border border-light-outline-variant dark:border-mocha-sky/30 dark:text-mocha-sky">
             On-device first
           </span>
         </aside>
@@ -234,7 +254,7 @@ export default function TrackerPage() {
 
       <section
         ref={panelRef}
-        className="bg-light-surface dark:bg-dark-surface border border-light-primary dark:border-dark-primary rounded-md p-gutter-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-md"
+        className="bg-light-surface dark:bg-dark-surface border border-light-primary dark:border-mocha-mauve rounded-md p-gutter-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-md"
       >
         <div>
           <h2 className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">

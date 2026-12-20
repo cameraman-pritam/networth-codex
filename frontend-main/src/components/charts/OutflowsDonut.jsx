@@ -1,7 +1,10 @@
 import { useCurrency } from "../../context/useCurrency";
+import { useTheme } from "../../context/useTheme";
 
 export default function OutflowsDonut({ segments }) {
   const { formatAmount } = useCurrency();
+  const { theme } = useTheme();
+  const dark = theme === "dark";
 
   return (
     <div className="flex items-center justify-center py-gutter-xs">
@@ -26,7 +29,7 @@ export default function OutflowsDonut({ segments }) {
             cy="80"
             r="56"
             fill="none"
-            stroke={seg.color}
+            stroke={dark ? seg.darkColor || seg.color : seg.color}
             strokeWidth="20"
             strokeDasharray={seg.dash}
             strokeDashoffset={seg.offset}
@@ -37,7 +40,7 @@ export default function OutflowsDonut({ segments }) {
           x="80"
           y="76"
           textAnchor="middle"
-          className="fill-light-on-surface dark:fill-dark-on-surface font-title"
+          className="fill-light-on-surface dark:fill-mocha-lavender font-title"
           fontSize="15"
           fontWeight="700"
         >

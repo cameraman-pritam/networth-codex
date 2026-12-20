@@ -8,19 +8,22 @@ import { useCurrency } from "../context/useCurrency";
 const WEDGE_CARDS = [
   {
     icon: "shield",
-    iconClass: "bg-accent-leisure-bg text-accent-leisure",
+    iconClass:
+      "bg-accent-leisure-bg text-accent-leisure dark:bg-mocha-mauve/15 dark:text-mocha-mauve",
     title: "Clear Runway",
     body: "See how many days your liquid balance comfortably covers before your next allowance or paycheck, with a calm daily pace calculated for you.",
   },
   {
     icon: "lock",
-    iconClass: "bg-accent-stationery-bg text-accent-stationery",
+    iconClass:
+      "bg-accent-stationery-bg text-accent-stationery dark:bg-mocha-blue/15 dark:text-mocha-blue",
     title: "Protected Vaults",
     body: "Set aside funds for trips, gear, and plans with gentle cooldown locks so everyday impulse spending never eats into what matters later.",
   },
   {
     icon: "compare_arrows",
-    iconClass: "bg-accent-food-bg text-accent-food",
+    iconClass:
+      "bg-accent-food-bg text-accent-food dark:bg-mocha-peach/15 dark:text-mocha-peach",
     title: "Honest Trade-Offs",
     body: "Before committing to a non-essential purchase, see what it means in plain terms—runway days, hours of effort, or progress toward a goal.",
   },
@@ -82,7 +85,7 @@ export default function LandingPage() {
         <section className="relative overflow-hidden border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(91,33,182,0.12),transparent_65%)] dark:bg-[radial-gradient(ellipse_at_top,rgba(196,181,253,0.14),transparent_65%)]"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(0,95,56,0.10),transparent_65%)] dark:bg-[radial-gradient(ellipse_at_top,rgba(147,114,238,0.16),transparent_60%),radial-gradient(circle_at_20%_25%,rgba(105,151,224,0.08),transparent_42%),radial-gradient(circle_at_80%_20%,rgba(216,156,199,0.08),transparent_42%)]"
           />
           <div className="relative max-w-5xl mx-auto px-gutter-md sm:px-gutter-lg py-16 sm:py-24 text-center flex flex-col items-center gap-gutter-lg">
             <div className="inline-flex items-center gap-gutter-xs rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-secondary-container/70 dark:bg-dark-secondary-container/70 px-gutter-md py-1.5">
@@ -94,7 +97,7 @@ export default function LandingPage() {
 
             <h1 className="font-display text-[40px] leading-[1.08] sm:text-[56px] lg:text-[64px] tracking-[-0.03em] font-bold text-light-on-surface dark:text-dark-on-surface text-balance max-w-4xl">
               Know your runway.{" "}
-              <span className="text-light-primary dark:text-dark-primary">
+              <span className="text-light-primary dark:bg-gradient-to-r dark:from-dark-primary dark:via-mocha-mauve dark:to-mocha-pink dark:bg-clip-text dark:text-transparent">
                 Protect what matters.
               </span>
             </h1>
@@ -123,7 +126,7 @@ export default function LandingPage() {
 
             <div className="w-full max-w-2xl pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant grid grid-cols-3 gap-gutter-md">
               <div className="flex flex-col items-center gap-0.5">
-                <span className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums">
+                <span className="font-headline text-headline-md text-light-on-surface dark:text-mocha-lavender tabular-nums">
                   28 Days
                 </span>
                 <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
@@ -131,7 +134,7 @@ export default function LandingPage() {
                 </span>
               </div>
               <div className="flex flex-col items-center gap-0.5">
-                <span className="font-headline text-headline-md text-light-primary dark:text-dark-primary tabular-nums">
+                <span className="font-headline text-headline-md text-light-primary dark:text-mocha-mauve tabular-nums">
                   {formatAmount(14.2)}
                 </span>
                 <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
@@ -139,7 +142,7 @@ export default function LandingPage() {
                 </span>
               </div>
               <div className="flex flex-col items-center gap-0.5">
-                <span className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">
+                <span className="font-headline text-headline-md text-light-on-surface dark:text-mocha-teal">
                   5+
                 </span>
                 <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
@@ -195,7 +198,7 @@ export default function LandingPage() {
                   <span className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
                     Monthly Snapshot
                   </span>
-                  <span className="font-mono text-mono-sm text-light-primary dark:text-dark-primary bg-light-secondary-container dark:bg-dark-secondary-container px-gutter-sm py-gutter-xs rounded-sm tabular-nums">
+                  <span className="font-mono text-mono-sm text-light-primary dark:text-mocha-teal bg-light-secondary-container dark:bg-mocha-teal/15 px-gutter-sm py-gutter-xs rounded-sm tabular-nums">
                     Local PII Guard
                   </span>
                 </header>
@@ -233,7 +236,7 @@ export default function LandingPage() {
                   </div>
                   <div className="w-full h-2 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high overflow-hidden">
                     <div
-                      className="h-full bg-light-primary dark:bg-dark-primary rounded-full"
+                      className="h-full bg-light-primary dark:bg-gradient-to-r dark:from-dark-primary dark:via-mocha-mauve dark:to-mocha-pink rounded-full"
                       style={{ width: "78%" }}
                     />
                   </div>
@@ -285,7 +288,7 @@ export default function LandingPage() {
         >
           <div className="max-w-7xl mx-auto px-gutter-md sm:px-gutter-lg py-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-center">
             <div className="lg:col-span-6 rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-background dark:bg-dark-background p-gutter-lg flex flex-col gap-gutter-md">
-              <span className="font-mono text-mono-sm text-light-primary dark:text-dark-primary">
+              <span className="font-mono text-mono-sm text-light-primary dark:text-mocha-sky">
                 TRANSPARENT MATH
               </span>
               <p className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">
@@ -313,7 +316,7 @@ export default function LandingPage() {
                   <span className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
                     Spendable pool (16 days)
                   </span>
-                  <span className="font-mono text-mono-sm text-success tabular-nums">
+                  <span className="font-mono text-mono-sm text-success dark:text-mocha-green tabular-nums">
                     {formatAmount(225)} ({formatAmount(14.06)}/day)
                   </span>
                 </div>

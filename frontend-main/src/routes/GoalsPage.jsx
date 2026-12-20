@@ -1,41 +1,38 @@
 import { useState } from "react";
 import Icon from "../components/Icon";
 import { useCurrency } from "../context/useCurrency";
-import { INITIAL_VAULTS, MICRO_EARN_IDEAS } from "../data/mockData";
+import { useLedger } from "../context/useLedger";
+import { MICRO_EARN_IDEAS } from "../data/mockData";
 
 export default function GoalsPage() {
   const { currency, formatAmount } = useCurrency();
-  const [vaults, setVaults] = useState(INITIAL_VAULTS);
+  const { vaults, addVault, synced, syncErr } = useLedger();
   const [name, setName] = useState("");
   const [tgt, setTgt] = useState("120");
   const [wk, setWk] = useState("15");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
 
-  function onCreate(e) {
+  async function onCreate(e) {
     e.preventDefault();
     const t = Number.parseFloat(tgt);
     const w = Number.parseFloat(wk);
     if (!name.trim() || Number.isNaN(t) || t <= 0) return;
 
-    const baseT = t / currency.rateFromUsd;
-    const baseW = Number.isNaN(w) ? 0 : w / currency.rateFromUsd;
-    const row = {
-      id: `v-${Date.now()}`,
-      name: name.trim(),
-      subtitle: "Weekly auto-lock enabled",
-      weeklyAmount: baseW,
-      icon: "lock",
-      iconBoxClass:
-        "bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container",
-      current: 0,
-      target: baseT,
-      amountClass: "text-light-primary dark:text-dark-primary",
-      barClass: "bg-light-primary dark:bg-dark-primary",
-      footerLeft: "24-hour unlock cooldown active",
-      gapAmount: baseT,
-      complete: false,
-    };
-    setVaults((prev) => [...prev, row]);
-    setName("");
+    setBusy(true);
+    setErr("");
+    try {
+      await addVault({
+        name,
+        target: t / currency.rateFromUsd,
+        weeklyAmount: Number.isNaN(w) ? 0 : w / currency.rateFromUsd,
+      });
+      setName("");
+    } catch (ex) {
+      setErr(ex?.message || "Could not create vault.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -45,8 +42,8 @@ export default function GoalsPage() {
           <span className="font-mono text-mono-sm bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm py-gutter-xs rounded-sm">
             Vaults
           </span>
-          <span className="font-mono text-mono-sm bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container px-gutter-sm py-gutter-xs rounded-sm">
-            Cooldown lock active
+          <span className="font-mono text-mono-sm bg-light-secondary-container dark:bg-mocha-lavender/15 text-light-on-secondary-container dark:text-mocha-lavender px-gutter-sm py-gutter-xs rounded-sm">
+            {synced ? "Cloud synced" : "Cooldown lock active"}
           </span>
         </div>
         <h1 className="font-display text-display-lg-mobile md:text-display-lg text-light-on-background dark:text-dark-on-background">
@@ -57,6 +54,12 @@ export default function GoalsPage() {
           spending.
         </p>
       </section>
+
+      {err || syncErr ? (
+        <div className="rounded border border-light-error dark:border-dark-error bg-light-error-container dark:bg-dark-error-container px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-error-container dark:text-dark-on-error-container">
+          {err || syncErr}
+        </div>
+      ) : null}
 
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
         <div className="lg:col-span-7 flex flex-col gap-gutter-md">
@@ -107,7 +110,7 @@ export default function GoalsPage() {
                     <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
                       {v.footerLeft}
                     </span>
-                    <span className="font-mono text-mono-sm text-warning tabular-nums">
+                    <span className="font-mono text-mono-sm text-warning dark:text-mocha-yellow tabular-nums">
                       {formatAmount(v.gapAmount)} left
                     </span>
                   </footer>
@@ -129,7 +132,7 @@ export default function GoalsPage() {
                   <span className="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">
                     {x.label}
                   </span>
-                  <span className="font-mono text-mono-sm text-success tabular-nums shrink-0">
+                  <span className="font-mono text-mono-sm text-success dark:text-mocha-green tabular-nums shrink-0">
                     {formatAmount(x.amount, { showSign: true, decimals: 0 })}
                   </span>
                 </div>
@@ -184,10 +187,11 @@ export default function GoalsPage() {
             </div>
             <button
               type="submit"
-              className="mt-gutter-xs inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:bg-light-primary-container cursor-pointer"
+              disabled={busy}
+              className="mt-gutter-xs inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:bg-light-primary-container cursor-pointer disabled:opacity-60"
             >
               <Icon name="lock" />
-              <span>Create vault</span>
+              <span>{busy ? "Saving..." : "Create vault"}</span>
             </button>
           </form>
         </article>

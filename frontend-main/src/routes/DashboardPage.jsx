@@ -2,7 +2,9 @@ import { Link } from "react-router";
 import OutflowsDonut from "../components/charts/OutflowsDonut";
 import RunwayBurnChart from "../components/charts/RunwayBurnChart";
 import Icon from "../components/Icon";
+import { useAuth } from "../context/useAuth";
 import { useCurrency } from "../context/useCurrency";
+import { useLedger } from "../context/useLedger";
 import {
   DASHBOARD_FIELD_SPEND,
   DASHBOARD_KPIS,
@@ -11,22 +13,40 @@ import {
 } from "../data/mockData";
 
 export default function DashboardPage() {
+  const { user } = useAuth();
   const { formatAmount } = useCurrency();
+  const { entries, vaults, synced } = useLedger();
+
+  const greetName = user?.displayName
+    ? user.displayName.split(/\s+/)[0]
+    : STUDENT_PROFILE.firstName;
+  const recentRows = synced
+    ? entries.slice(0, 5).map((r) => ({
+        id: r.id,
+        item: r.title,
+        field: r.tag,
+        badgeClass: r.tagClass,
+        date: r.meta,
+        amount: r.amount,
+        isCredit: r.isCredit,
+      }))
+    : DASHBOARD_RECENT_ENTRIES;
+  const vaultTotal = vaults.reduce((s, v) => s + (v.current || 0), 0);
 
   return (
     <>
       <section className="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
         <div>
           <div className="flex flex-wrap items-center gap-gutter-xs mb-gutter-xs">
-            <span className="font-mono text-mono-sm bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container px-gutter-sm py-gutter-xs rounded-sm">
+            <span className="font-mono text-mono-sm bg-light-secondary-container dark:bg-mocha-lavender/15 text-light-on-secondary-container dark:text-mocha-lavender px-gutter-sm py-gutter-xs rounded-sm">
               Overview
             </span>
-            <span className="font-mono text-mono-sm bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-              Sample data
+            <span className="font-mono text-mono-sm bg-light-surface dark:bg-mocha-teal/15 border border-light-outline-variant dark:border-mocha-teal/30 px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-variant dark:text-mocha-teal">
+              {synced ? "Cloud synced" : "Sample data"}
             </span>
           </div>
           <h1 className="font-display text-display-lg-mobile md:text-display-lg text-light-on-background dark:text-dark-on-background">
-            Good morning, {STUDENT_PROFILE.firstName}
+            Good morning, {greetName}
           </h1>
           <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
             Here is where your runway and savings vaults stand for December
@@ -49,7 +69,9 @@ export default function DashboardPage() {
           const b = k.badgeText
             ? k.badgeText
             : `${formatAmount(k.badgeAmount, { showSign: k.badgeShowSign })}${k.badgeSuffix ?? ""}`;
-          const v = k.valueText ? k.valueText : formatAmount(k.amount);
+          const v = k.valueText
+            ? k.valueText
+            : formatAmount(k.id === "vaults" ? vaultTotal : k.amount);
 
           return (
             <article
@@ -96,7 +118,7 @@ export default function DashboardPage() {
                 days.
               </p>
             </div>
-            <span className="font-mono text-mono-sm text-light-primary dark:text-dark-primary bg-light-secondary-container dark:bg-dark-secondary-container px-gutter-sm py-gutter-xs rounded-sm tabular-nums shrink-0">
+            <span className="font-mono text-mono-sm text-light-primary dark:text-mocha-green bg-light-secondary-container dark:bg-mocha-green/15 px-gutter-sm py-gutter-xs rounded-sm tabular-nums shrink-0">
               {formatAmount(24.5, { showSign: true })} saved
             </span>
           </header>
@@ -182,7 +204,7 @@ export default function DashboardPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
-              {DASHBOARD_RECENT_ENTRIES.map((row) => (
+              {recentRows.map((row) => (
                 <tr
                   key={row.id}
                   className="hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low"
@@ -203,7 +225,7 @@ export default function DashboardPage() {
                   <td
                     className={`px-gutter-md py-gutter-sm font-mono text-mono-sm text-right tabular-nums whitespace-nowrap ${
                       row.isCredit
-                        ? "text-success"
+                        ? "text-success dark:text-mocha-green"
                         : "text-light-on-surface dark:text-dark-on-surface"
                     }`}
                   >

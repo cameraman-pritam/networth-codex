@@ -7,7 +7,7 @@ export default function AnalyticsPage() {
   return (
     <>
       <section>
-        <span className="font-mono text-mono-sm bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm py-gutter-xs rounded-sm inline-block mb-gutter-xs">
+        <span className="font-mono text-mono-sm bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant dark:text-mocha-lavender px-gutter-sm py-gutter-xs rounded-sm inline-block mb-gutter-xs">
           Insights
         </span>
         <h1 className="font-display text-display-lg-mobile md:text-display-lg text-light-on-background dark:text-dark-on-background">

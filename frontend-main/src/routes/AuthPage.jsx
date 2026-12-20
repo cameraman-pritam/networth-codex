@@ -1,20 +1,45 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, ScrollRestoration, useNavigate } from "react-router";
 import BrandLogo from "../components/BrandLogo";
 import CaptchaSlot from "../components/CaptchaSlot";
 import Icon from "../components/Icon";
 import ThemeToggle from "../components/ThemeToggle";
+import { useAuth } from "../context/useAuth";
+import { verifyTurnstileToken } from "../lib/firebase";
 
 export default function AuthPage() {
   const nav = useNavigate();
+  const { loginWithPassword, sendEmailLink, completeEmailLink } = useAuth();
+  const capRef = useRef(null);
   const [mode, setMode] = useState("password");
   const [email, setEmail] = useState("");
   const [pw, setPw] = useState("");
   const [showPw, setShowPw] = useState(false);
+  const [tok, setTok] = useState("");
+  const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
 
-  function onSubmit(e) {
+  useEffect(() => {
+    let alive = true;
+    completeEmailLink()
+      .then((res) => {
+        if (!alive || !res) return;
+        if (res.user) nav("/dashboard");
+        else if (res.needsEmail) {
+          setMode("email-link");
+          setMsg("Enter the email you used to finish signing in.");
+        }
+      })
+      .catch((e) => {
+        if (alive) setErr(e?.message || "Email link sign-in failed.");
+      });
+    return () => {
+      alive = false;
+    };
+  }, [completeEmailLink, nav]);
+
+  async function onSubmit(e) {
     e.preventDefault();
     const em = email.trim();
     if (!em || !em.includes("@")) {
@@ -24,10 +49,31 @@ export default function AuthPage() {
     }
 
     if (mode === "email-link") {
+      setBusy(true);
       setErr("");
-      setMsg(
-        `Preview mode: a passwordless Firebase sign-in link would be sent to ${em}.`,
-      );
+      setMsg("");
+      try {
+        const done = await completeEmailLink(em);
+        if (done?.user) {
+          nav("/dashboard");
+          return;
+        }
+        const check = await verifyTurnstileToken(tok);
+        if (!check.ok) {
+          setErr(check.error);
+          capRef.current?.reset();
+          setTok("");
+          return;
+        }
+        await sendEmailLink(em, "/auth");
+        setMsg(`Sign-in link sent to ${em}. Check your inbox.`);
+      } catch (ex) {
+        setErr(ex?.message || "Could not send sign-in link.");
+        capRef.current?.reset();
+        setTok("");
+      } finally {
+        setBusy(false);
+      }
       return;
     }
 
@@ -37,9 +83,26 @@ export default function AuthPage() {
       return;
     }
 
+    setBusy(true);
     setErr("");
     setMsg("");
-    nav("/dashboard");
+    try {
+      const check = await verifyTurnstileToken(tok);
+      if (!check.ok) {
+        setErr(check.error);
+        capRef.current?.reset();
+        setTok("");
+        return;
+      }
+      await loginWithPassword(em, pw);
+      nav("/dashboard");
+    } catch (ex) {
+      setErr(ex?.message || "Sign in failed. Check your email and password.");
+      capRef.current?.reset();
+      setTok("");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -178,7 +241,13 @@ export default function AuthPage() {
               </div>
             )}
 
-            <CaptchaSlot id="login-captcha" />
+            <CaptchaSlot
+              ref={capRef}
+              id="login-captcha"
+              onToken={setTok}
+              onExpire={() => setErr("Verification expired. Please retry.")}
+              onError={() => setErr("Verification widget failed to load.")}
+            />
 
             {err ? (
               <p className="font-label text-label-sm text-light-error dark:text-dark-error">
@@ -194,10 +263,15 @@ export default function AuthPage() {
 
             <button
               type="submit"
-              className="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change cursor-pointer"
+              disabled={busy}
+              className="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change cursor-pointer disabled:opacity-60"
             >
               <span>
-                {mode === "password" ? "Sign in" : "Send sign-in link"}
+                {busy
+                  ? "Working..."
+                  : mode === "password"
+                    ? "Sign in"
+                    : "Send sign-in link"}
               </span>
               <Icon name="arrow_forward" />
             </button>

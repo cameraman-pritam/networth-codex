@@ -26,11 +26,13 @@ export const DASHBOARD_KPIS = [
   {
     id: "balance",
     icon: "account_balance",
-    iconBoxClass: "bg-success-bg text-success",
+    iconBoxClass:
+      "bg-success-bg text-success dark:bg-mocha-green/15 dark:text-mocha-green",
     badgeAmount: 65,
     badgeShowSign: true,
     badgeText: null,
-    badgeClass: "text-success bg-success-bg tabular-nums",
+    badgeClass:
+      "text-success bg-success-bg dark:bg-mocha-green/15 dark:text-mocha-green tabular-nums",
     amount: 420,
     valueText: null,
     title: "Available Balance",
@@ -39,11 +41,12 @@ export const DASHBOARD_KPIS = [
   {
     id: "vaults",
     icon: "lock",
-    iconBoxClass: "bg-accent-leisure-bg text-accent-leisure",
+    iconBoxClass:
+      "bg-accent-leisure-bg text-accent-leisure dark:bg-mocha-mauve/15 dark:text-mocha-mauve",
     badgeAmount: null,
     badgeText: "Locked",
     badgeClass:
-      "text-light-on-surface dark:text-dark-on-surface bg-light-surface-container-low dark:bg-dark-surface-container-low",
+      "text-light-on-surface bg-light-surface-container-low dark:text-mocha-lavender dark:bg-mocha-lavender/15",
     amount: 195,
     valueText: null,
     title: "Protected Vaults",
@@ -52,12 +55,13 @@ export const DASHBOARD_KPIS = [
   {
     id: "outflows",
     icon: "receipt_long",
-    iconBoxClass: "bg-accent-transport-bg text-accent-transport",
+    iconBoxClass:
+      "bg-accent-transport-bg text-accent-transport dark:bg-mocha-pink/15 dark:text-mocha-pink",
     badgeAmount: 14.06,
     badgeSuffix: "/d",
     badgeText: null,
     badgeClass:
-      "text-light-on-surface dark:text-dark-on-surface bg-light-surface-container-low dark:bg-dark-surface-container-low tabular-nums",
+      "text-light-on-surface bg-light-surface-container-low dark:text-mocha-sky dark:bg-mocha-sky/15 tabular-nums",
     amount: 121.5,
     valueText: null,
     title: "Monthly Spend",
@@ -66,10 +70,12 @@ export const DASHBOARD_KPIS = [
   {
     id: "streak",
     icon: "local_fire_department",
-    iconBoxClass: "bg-accent-food-bg text-accent-food",
+    iconBoxClass:
+      "bg-accent-food-bg text-accent-food dark:bg-mocha-peach/15 dark:text-mocha-peach",
     badgeAmount: null,
     badgeText: "On track",
-    badgeClass: "text-success bg-success-bg",
+    badgeClass:
+      "text-success bg-success-bg dark:bg-mocha-teal/15 dark:text-mocha-teal",
     amount: null,
     valueText: "12 Days",
     title: "Steady Streak",
@@ -81,32 +87,36 @@ export const DASHBOARD_FIELD_SPEND = [
   {
     name: "Food",
     amount: 48.2,
-    dotClass: "bg-accent-food",
+    dotClass: "bg-accent-food dark:bg-mocha-peach",
     color: "#9A5204",
+    darkColor: "#de9263",
     dash: "140 352",
     offset: 0,
   },
   {
     name: "Leisure",
     amount: 32.5,
-    dotClass: "bg-accent-leisure",
+    dotClass: "bg-accent-leisure dark:bg-mocha-mauve",
     color: "#6D28D9",
+    darkColor: "#b086df",
     dash: "95 352",
     offset: -140,
   },
   {
     name: "Study",
     amount: 24.8,
-    dotClass: "bg-accent-stationery",
+    dotClass: "bg-accent-stationery dark:bg-mocha-blue",
     color: "#0369A1",
+    darkColor: "#6997e0",
     dash: "70 352",
     offset: -235,
   },
   {
     name: "Transit",
     amount: 16.0,
-    dotClass: "bg-accent-transport",
+    dotClass: "bg-accent-transport dark:bg-mocha-pink",
     color: "#9D174D",
+    darkColor: "#d89cc7",
     dash: "47 352",
     offset: -305,
   },
@@ -117,7 +127,8 @@ export const DASHBOARD_RECENT_ENTRIES = [
     id: "r1",
     item: "Hostel mess extra meal",
     field: "Food • Need",
-    badgeClass: "bg-accent-food-bg text-accent-food",
+    badgeClass:
+      "bg-accent-food-bg text-accent-food dark:bg-mocha-peach/15 dark:text-mocha-peach",
     date: "18 Dec 2026",
     amount: 4.5,
     isCredit: false,
@@ -126,7 +137,8 @@ export const DASHBOARD_RECENT_ENTRIES = [
     id: "r2",
     item: "Lab printouts & bindings",
     field: "Study • Need",
-    badgeClass: "bg-accent-stationery-bg text-accent-stationery",
+    badgeClass:
+      "bg-accent-stationery-bg text-accent-stationery dark:bg-mocha-blue/15 dark:text-mocha-blue",
     date: "15 Dec 2026",
     amount: 8.2,
     isCredit: false,
@@ -135,7 +147,8 @@ export const DASHBOARD_RECENT_ENTRIES = [
     id: "r3",
     item: "Late-night pizza split (1/4)",
     field: "Leisure • Want",
-    badgeClass: "bg-accent-leisure-bg text-accent-leisure",
+    badgeClass:
+      "bg-accent-leisure-bg text-accent-leisure dark:bg-mocha-mauve/15 dark:text-mocha-mauve",
     date: "16 Dec 2026",
     amount: 12.0,
     isCredit: false,
@@ -144,7 +157,8 @@ export const DASHBOARD_RECENT_ENTRIES = [
     id: "r4",
     item: "Transit pass fare refund",
     field: "Refund",
-    badgeClass: "bg-success-bg text-success",
+    badgeClass:
+      "bg-success-bg text-success dark:bg-mocha-green/15 dark:text-mocha-green",
     date: "14 Dec 2026",
     amount: 9.0,
     isCredit: true,
@@ -158,7 +172,8 @@ export const INITIAL_TRACKER_ENTRIES = [
     meta: "18 Dec",
     channel: "Digital",
     tag: "Digital • Need",
-    tagClass: "bg-accent-food-bg text-accent-food",
+    tagClass:
+      "bg-accent-food-bg text-accent-food dark:bg-mocha-peach/15 dark:text-mocha-peach",
     amount: 4.5,
     isCredit: false,
   },
@@ -168,7 +183,8 @@ export const INITIAL_TRACKER_ENTRIES = [
     meta: "Group split • 16 Dec",
     channel: "Split",
     tag: "Split • Want",
-    tagClass: "bg-accent-leisure-bg text-accent-leisure",
+    tagClass:
+      "bg-accent-leisure-bg text-accent-leisure dark:bg-mocha-mauve/15 dark:text-mocha-mauve",
     amount: 12.0,
     isCredit: false,
   },
@@ -178,7 +194,8 @@ export const INITIAL_TRACKER_ENTRIES = [
     meta: "15 Dec",
     channel: "Cash",
     tag: "Cash • Need",
-    tagClass: "bg-accent-stationery-bg text-accent-stationery",
+    tagClass:
+      "bg-accent-stationery-bg text-accent-stationery dark:bg-mocha-blue/15 dark:text-mocha-blue",
     amount: 8.2,
     isCredit: false,
   },
@@ -188,7 +205,8 @@ export const INITIAL_TRACKER_ENTRIES = [
     meta: "14 Dec",
     channel: "Refund",
     tag: "Refund",
-    tagClass: "bg-success-bg text-success",
+    tagClass:
+      "bg-success-bg text-success dark:bg-mocha-green/15 dark:text-mocha-green",
     amount: 9.0,
     isCredit: true,
   },
@@ -202,11 +220,12 @@ export const INITIAL_VAULTS = [
     weeklyAmount: 20,
     icon: "lock",
     iconBoxClass:
-      "bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container",
+      "bg-light-secondary-container text-light-on-secondary-container dark:bg-mocha-mauve/15 dark:text-mocha-mauve",
     current: 195,
     target: 250,
-    amountClass: "text-light-primary dark:text-dark-primary",
-    barClass: "bg-light-primary dark:bg-dark-primary",
+    amountClass: "text-light-primary dark:text-mocha-mauve",
+    barClass:
+      "bg-light-primary dark:bg-gradient-to-r dark:from-dark-primary dark:via-mocha-mauve dark:to-mocha-pink",
     footerLeft: "24-hour unlock cooldown active",
     gapAmount: 55,
     complete: false,
@@ -217,11 +236,12 @@ export const INITIAL_VAULTS = [
     subtitle: "Target: 22 Jan 2027 • Fully funded",
     weeklyAmount: null,
     icon: "verified",
-    iconBoxClass: "bg-success-bg text-success",
+    iconBoxClass:
+      "bg-success-bg text-success dark:bg-mocha-green/15 dark:text-mocha-green",
     current: 85,
     target: 85,
-    amountClass: "text-success",
-    barClass: "bg-success",
+    amountClass: "text-success dark:text-mocha-green",
+    barClass: "bg-success dark:bg-mocha-green",
     footerLeft: null,
     gapAmount: 0,
     complete: true,
@@ -252,7 +272,7 @@ export const ANALYTICS_CARDS = [
   {
     id: "a1",
     kicker: "CATEGORY TREND",
-    kickerClass: "text-accent-food",
+    kickerClass: "text-accent-food dark:text-mocha-peach",
     valueText: "+18% Food",
     amount: null,
     suffix: "",
@@ -261,7 +281,7 @@ export const ANALYTICS_CARDS = [
   {
     id: "a2",
     kicker: "UNUSED SUBSCRIPTIONS",
-    kickerClass: "text-light-error dark:text-dark-error",
+    kickerClass: "text-light-error dark:text-mocha-red",
     valueText: null,
     amount: 14.99,
     suffix: " / mo",
@@ -270,7 +290,7 @@ export const ANALYTICS_CARDS = [
   {
     id: "a3",
     kicker: "EXAM-WEEK ADJUSTMENT",
-    kickerClass: "text-accent-stationery",
+    kickerClass: "text-accent-stationery dark:text-mocha-sky",
     valueText: null,
     amount: 22.4,
     showSign: true,
@@ -284,19 +304,19 @@ export const EVAL_STRIP_ITEMS = [
     id: "e1",
     label: "Categorization accuracy",
     value: "99.2% rule-based",
-    valueClass: "text-success",
+    valueClass: "text-success dark:text-mocha-green",
   },
   {
     id: "e2",
     label: "Local PII masking",
     value: "100% on-device",
-    valueClass: "text-success",
+    valueClass: "text-success dark:text-mocha-teal",
   },
   {
     id: "e3",
     label: "Preview latency",
     value: "42 ms (sample data)",
-    valueClass: "text-light-on-surface dark:text-dark-on-surface",
+    valueClass: "text-light-on-surface dark:text-mocha-lavender",
   },
 ];
 

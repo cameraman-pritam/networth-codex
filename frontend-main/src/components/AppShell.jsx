@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { NavLink, Outlet, ScrollRestoration, useLocation } from "react-router";
+import { useAuth } from "../context/useAuth";
 import { useCurrency } from "../context/useCurrency";
+import { useLedger } from "../context/useLedger";
 import { NAV_ITEMS, SIDEBAR_VAULT, STUDENT_PROFILE } from "../data/mockData";
 import BrandLogo from "./BrandLogo";
 import CurrencySelect from "./CurrencySelect";
@@ -10,7 +12,24 @@ import ThemeToggle from "./ThemeToggle";
 export default function AppShell() {
   const [open, setOpen] = useState(false);
   const loc = useLocation();
+  const { user, logout } = useAuth();
   const { formatAmount } = useCurrency();
+  const { vaults } = useLedger();
+
+  const label = user?.displayName || STUDENT_PROFILE.name;
+  const init = user?.displayName
+    ? user.displayName
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((p) => p[0]?.toUpperCase() || "")
+        .join("")
+    : STUDENT_PROFILE.initials;
+  const topVault = vaults[0] || SIDEBAR_VAULT;
+  const topPct = Math.min(
+    100,
+    Math.round((topVault.current / Math.max(1, topVault.target)) * 100),
+  );
 
   return (
     <div className="min-h-screen flex flex-col md:flex-row bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background">
@@ -60,16 +79,27 @@ export default function AppShell() {
               className="w-9 h-9 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center shrink-0 font-title text-title-md"
               aria-hidden="true"
             >
-              {STUDENT_PROFILE.initials}
+              {init}
             </div>
             <div className="min-w-0 flex-1">
               <p className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface leading-tight truncate">
-                {STUDENT_PROFILE.name}
+                {label}
               </p>
               <p className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
-                {STUDENT_PROFILE.subtitle}
+                {user ? "Signed in" : STUDENT_PROFILE.subtitle}
               </p>
             </div>
+            {user ? (
+              <button
+                type="button"
+                aria-label="Sign out"
+                title="Sign out"
+                onClick={() => logout()}
+                className="text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-dark-primary cursor-pointer shrink-0"
+              >
+                <Icon name="logout" className="text-[18px]" />
+              </button>
+            ) : null}
           </div>
 
           <div className="rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low p-gutter-md flex flex-col gap-gutter-sm">
@@ -77,22 +107,21 @@ export default function AppShell() {
               <span className="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">
                 Active Vault
               </span>
-              <span className="font-mono text-mono-sm text-light-primary dark:text-dark-primary tabular-nums">
-                {SIDEBAR_VAULT.progressPct}%
+              <span className="font-mono text-mono-sm text-light-primary dark:text-mocha-mauve tabular-nums">
+                {topPct}%
               </span>
             </div>
-            <p className="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">
-              {SIDEBAR_VAULT.name}
+            <p className="font-body text-body-md text-light-on-surface dark:text-dark-on-surface truncate">
+              {topVault.name}
             </p>
             <div className="w-full h-2 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high overflow-hidden">
               <div
-                className="h-full bg-light-primary dark:bg-dark-primary rounded-full"
-                style={{ width: `${SIDEBAR_VAULT.progressPct}%` }}
+                className="h-full bg-light-primary dark:bg-gradient-to-r dark:from-dark-primary dark:via-mocha-mauve dark:to-mocha-pink rounded-full"
+                style={{ width: `${topPct}%` }}
               />
             </div>
             <p className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
-              {formatAmount(SIDEBAR_VAULT.current)} /{" "}
-              {formatAmount(SIDEBAR_VAULT.target)}
+              {formatAmount(topVault.current)} / {formatAmount(topVault.target)}
             </p>
           </div>
         </div>
@@ -110,12 +139,12 @@ export default function AppShell() {
             >
               /
             </span>
-            <span className="font-mono text-mono-sm bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface dark:text-dark-on-surface truncate">
+            <span className="font-mono text-mono-sm bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface dark:text-mocha-lavender truncate">
               {loc.pathname}
             </span>
           </div>
           <div className="flex items-center gap-gutter-sm shrink-0">
-            <span className="hidden lg:inline-flex items-center font-mono text-mono-sm bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container px-gutter-sm py-gutter-xs rounded-sm tabular-nums">
+            <span className="hidden lg:inline-flex items-center font-mono text-mono-sm bg-light-secondary-container dark:bg-mocha-teal/15 text-light-on-secondary-container dark:text-mocha-teal px-gutter-sm py-gutter-xs rounded-sm tabular-nums">
               Runway: {STUDENT_PROFILE.runwayDays}d
             </span>
             <CurrencySelect compact />

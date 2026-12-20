@@ -2,21 +2,26 @@ import { useState } from "react";
 import CurrencySelect from "../components/CurrencySelect";
 import Icon from "../components/Icon";
 import { useCurrency } from "../context/useCurrency";
+import { useLedger } from "../context/useLedger";
 import { CSV_EXPORT_COLUMNS } from "../data/mockData";
 
 export default function SettingsPage() {
   const { currency } = useCurrency();
-  const [mask, setMask] = useState(true);
-  const [mock, setMock] = useState(true);
+  const { mask, mock, synced, updatePrefs } = useLedger();
   const [range, setRange] = useState("30d");
   const [msg, setMsg] = useState("");
 
   return (
     <>
       <section>
-        <span className="font-mono text-mono-sm bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm py-gutter-xs rounded-sm inline-block mb-gutter-xs">
-          Settings
-        </span>
+        <div className="flex flex-wrap items-center gap-gutter-xs mb-gutter-xs">
+          <span className="font-mono text-mono-sm bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm py-gutter-xs rounded-sm">
+            Settings
+          </span>
+          <span className="font-mono text-mono-sm bg-light-secondary-container dark:bg-mocha-lavender/15 text-light-on-secondary-container dark:text-mocha-lavender px-gutter-sm py-gutter-xs rounded-sm">
+            {synced ? "Saved to Firestore" : "Local preview"}
+          </span>
+        </div>
         <h1 className="font-display text-display-lg-mobile md:text-display-lg text-light-on-background dark:text-dark-on-background">
           Preferences &amp; Data
         </h1>
@@ -55,7 +60,7 @@ export default function SettingsPage() {
             <input
               type="checkbox"
               checked={mask}
-              onChange={(e) => setMask(e.target.checked)}
+              onChange={(e) => updatePrefs({ mask: e.target.checked })}
               className="h-5 w-5 rounded border-light-outline-variant accent-light-primary dark:accent-dark-primary cursor-pointer"
             />
           </label>
@@ -66,13 +71,13 @@ export default function SettingsPage() {
                 Use sample dataset
               </p>
               <p className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                Preview the workspace before connecting Firebase
+                Preview the workspace before signing in
               </p>
             </div>
             <input
               type="checkbox"
               checked={mock}
-              onChange={(e) => setMock(e.target.checked)}
+              onChange={(e) => updatePrefs({ mock: e.target.checked })}
               className="h-5 w-5 rounded border-light-outline-variant accent-light-primary dark:accent-dark-primary cursor-pointer"
             />
           </label>
@@ -88,7 +93,7 @@ export default function SettingsPage() {
                 Take your ledger anywhere in a clean spreadsheet-ready format.
               </p>
             </div>
-            <span className="font-mono text-mono-sm bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container px-gutter-sm py-gutter-xs rounded-sm shrink-0">
+            <span className="font-mono text-mono-sm bg-light-secondary-container dark:bg-mocha-sky/15 text-light-on-secondary-container dark:text-mocha-sky px-gutter-sm py-gutter-xs rounded-sm shrink-0">
               .CSV
             </span>
           </div>
@@ -158,9 +163,8 @@ export default function SettingsPage() {
             <button
               type="button"
               onClick={() => {
-                setMask(true);
-                setMock(true);
-                setMsg("Sample ledger preferences restored.");
+                updatePrefs({ mask: true, mock: true });
+                setMsg("Preferences restored.");
               }}
               className="px-gutter-md py-gutter-sm rounded bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-lg cursor-pointer hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low"
             >
@@ -175,7 +179,7 @@ export default function SettingsPage() {
                 } catch {}
                 setMsg("Local preferences cleared.");
               }}
-              className="px-gutter-md py-gutter-sm rounded bg-light-error-container text-light-on-error-container font-label text-label-lg cursor-pointer"
+              className="px-gutter-md py-gutter-sm rounded bg-light-error-container text-light-on-error-container dark:bg-dark-error-container dark:text-dark-on-error-container font-label text-label-lg cursor-pointer"
             >
               Clear local cache
             </button>
@@ -184,7 +188,7 @@ export default function SettingsPage() {
       </section>
 
       {msg ? (
-        <p className="font-mono text-mono-sm text-light-primary dark:text-dark-primary bg-light-secondary-container dark:bg-dark-secondary-container rounded px-gutter-md py-gutter-sm">
+        <p className="font-mono text-mono-sm text-light-primary dark:text-mocha-teal bg-light-secondary-container dark:bg-mocha-teal/15 rounded px-gutter-md py-gutter-sm">
           {msg}
         </p>
       ) : null}

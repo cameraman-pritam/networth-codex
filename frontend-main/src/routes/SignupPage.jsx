@@ -1,21 +1,27 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link, ScrollRestoration, useNavigate } from "react-router";
 import BrandLogo from "../components/BrandLogo";
 import CaptchaSlot from "../components/CaptchaSlot";
 import Icon from "../components/Icon";
 import ThemeToggle from "../components/ThemeToggle";
+import { useAuth } from "../context/useAuth";
+import { verifyTurnstileToken } from "../lib/firebase";
 
 export default function SignupPage() {
   const nav = useNavigate();
+  const { signupWithPassword, sendEmailLink } = useAuth();
+  const capRef = useRef(null);
   const [mode, setMode] = useState("password");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [pw, setPw] = useState("");
   const [showPw, setShowPw] = useState(false);
+  const [tok, setTok] = useState("");
+  const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
 
-  function onSubmit(e) {
+  async function onSubmit(e) {
     e.preventDefault();
     const nm = name.trim();
     const em = email.trim();
@@ -30,23 +36,37 @@ export default function SignupPage() {
       return;
     }
 
-    if (mode === "passwordless") {
-      setErr("");
-      setMsg(
-        `Preview mode: a passwordless Firebase sign-up link would be sent to ${em}.`,
-      );
-      return;
-    }
-
-    if (pw.length < 6) {
+    if (mode === "password" && pw.length < 6) {
       setErr("Choose a password with at least 6 characters.");
       setMsg("");
       return;
     }
 
+    setBusy(true);
     setErr("");
     setMsg("");
-    nav("/dashboard");
+    try {
+      const check = await verifyTurnstileToken(tok);
+      if (!check.ok) {
+        setErr(check.error);
+        capRef.current?.reset();
+        setTok("");
+        return;
+      }
+      if (mode === "passwordless") {
+        await sendEmailLink(em, "/auth");
+        setMsg(`Verification link sent to ${em}. Check your inbox.`);
+      } else {
+        await signupWithPassword(nm, em, pw);
+        nav("/dashboard");
+      }
+    } catch (ex) {
+      setErr(ex?.message || "Could not create account.");
+      capRef.current?.reset();
+      setTok("");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -201,7 +221,13 @@ export default function SignupPage() {
               </div>
             )}
 
-            <CaptchaSlot id="signup-captcha" />
+            <CaptchaSlot
+              ref={capRef}
+              id="signup-captcha"
+              onToken={setTok}
+              onExpire={() => setErr("Verification expired. Please retry.")}
+              onError={() => setErr("Verification widget failed to load.")}
+            />
 
             {err ? (
               <p className="font-label text-label-sm text-light-error dark:text-dark-error">
@@ -217,12 +243,15 @@ export default function SignupPage() {
 
             <button
               type="submit"
-              className="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change cursor-pointer"
+              disabled={busy}
+              className="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change cursor-pointer disabled:opacity-60"
             >
               <span>
-                {mode === "password"
-                  ? "Create account"
-                  : "Send verification link"}
+                {busy
+                  ? "Working..."
+                  : mode === "password"
+                    ? "Create account"
+                    : "Send verification link"}
               </span>
               <Icon name="arrow_forward" />
             </button>

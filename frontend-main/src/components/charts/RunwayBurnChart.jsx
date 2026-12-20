@@ -16,14 +16,14 @@ export default function RunwayBurnChart() {
           y1="30"
           x2="580"
           y2="30"
-          className="stroke-light-primary dark:stroke-dark-primary"
+          className="stroke-light-primary dark:stroke-mocha-teal"
           strokeDasharray="5 5"
           strokeWidth="1.5"
         />
         <text
           x="66"
           y="23"
-          className="fill-light-primary dark:fill-dark-primary font-mono"
+          className="fill-light-primary dark:fill-mocha-teal font-mono"
           fontSize="11"
           fontWeight="600"
         >
@@ -106,25 +106,25 @@ export default function RunwayBurnChart() {
           cx="90"
           cy="95"
           r="5"
-          className="fill-light-primary dark:fill-dark-primary"
+          className="fill-light-primary dark:fill-mocha-blue"
         />
         <circle
           cx="245"
           cy="68"
           r="5"
-          className="fill-light-primary dark:fill-dark-primary"
+          className="fill-light-primary dark:fill-mocha-mauve"
         />
         <circle
           cx="400"
           cy="105"
           r="5"
-          className="fill-light-primary dark:fill-dark-primary"
+          className="fill-light-primary dark:fill-mocha-pink"
         />
         <circle
           cx="540"
           cy="85"
           r="5"
-          className="fill-light-primary dark:fill-dark-primary"
+          className="fill-light-primary dark:fill-mocha-teal"
         />
         <text
           x="74"
