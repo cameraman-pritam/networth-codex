@@ -3,6 +3,8 @@
 .env.*
 !.env.example
 *.local
+.dev.vars
+.wrangler/
 
 # Dependencies and build outputs
 node_modules/
