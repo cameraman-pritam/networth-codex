@@ -40,6 +40,15 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url);
 
+    const aiKey =
+      typeof env.AI_API_KEY === "string" ? env.AI_API_KEY.trim() : "";
+    const aiUrl =
+      typeof env.AI_API_URL === "string" ? env.AI_API_URL.trim() : "";
+    const tsKey =
+      typeof env.TURNSTILE_SECRET_KEY === "string"
+        ? env.TURNSTILE_SECRET_KEY.trim()
+        : "";
+
     if (req.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: CORS });
     }
@@ -55,13 +64,16 @@ export default {
       return jsonRes({
         status: "ok",
         wasm_loaded: wasmOk,
-        ai_configured: Boolean(env.AI_API_KEY && env.AI_API_URL),
-        turnstile_configured: Boolean(env.TURNSTILE_SECRET_KEY),
+        ai_configured: Boolean(aiKey && aiUrl),
+        turnstile_configured: Boolean(tsKey),
       });
     }
 
-    if (req.method === "POST" && url.pathname === "/api/auth/verify-turnstile") {
-      if (!env.TURNSTILE_SECRET_KEY) {
+    if (
+      req.method === "POST" &&
+      url.pathname === "/api/auth/verify-turnstile"
+    ) {
+      if (!tsKey) {
         return jsonRes(
           { success: false, error: "turnstile_not_configured" },
           503,
@@ -81,7 +93,7 @@ export default {
       }
 
       const form = new URLSearchParams();
-      form.set("secret", env.TURNSTILE_SECRET_KEY);
+      form.set("secret", tsKey);
       form.set("response", tok);
       const ip = req.headers.get("CF-Connecting-IP");
       if (ip) form.set("remoteip", ip);
@@ -113,7 +125,7 @@ export default {
     }
 
     if (req.method === "POST" && url.pathname === "/api/networth/ai-propose") {
-      if (!env.AI_API_KEY || !env.AI_API_URL) {
+      if (!aiKey || !aiUrl) {
         return jsonRes(FALLBACK, 200);
       }
 
@@ -132,11 +144,11 @@ export default {
         "(0..1), needs_user_confirm (bool). No extra keys or markdown. " +
         `Input: ${san.clean_text}`;
 
-      const up = await fetch(env.AI_API_URL, {
+      const up = await fetch(aiUrl, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "x-goog-api-key": env.AI_API_KEY,
+          "x-goog-api-key": aiKey,
         },
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }],
@@ -154,6 +166,110 @@ export default {
         status: 200,
         headers: { "Content-Type": "application/json", ...CORS },
       });
+    }
+
+    if (req.method === "POST" && url.pathname === "/api/networth/chat") {
+      if (!aiKey || !aiUrl) {
+        return jsonRes(
+          {
+            reply:
+              "Manny is offline right now (AI key not configured on the Worker).",
+            action: { type: "none" },
+          },
+          200,
+        );
+      }
+
+      let body = {};
+      try {
+        body = await req.json();
+      } catch {
+        return jsonRes({ error: "bad_json" }, 400);
+      }
+
+      const rawMsg =
+        typeof body.message === "string" ? body.message.trim() : "";
+      if (!rawMsg) return jsonRes({ error: "missing_message" }, 400);
+
+      const eng = await getEngine();
+      const san = eng.sanitizeNote(rawMsg);
+      const cleanMsg = san.clean_text || rawMsg;
+      const ctx =
+        body.context && typeof body.context === "object" ? body.context : {};
+      const hist = Array.isArray(body.history) ? body.history.slice(-6) : [];
+
+      const sys =
+        "You are Manny, a calm, concise personal finance assistant built into NetWorth (similar to Alexa in a shopping app). " +
+        "Answer questions using ONLY the user's JSON context below, and optionally trigger one UI action when the user asks to log an expense/refund, fund/create a vault, or open a page. " +
+        "Return ONLY a single JSON object with exact keys: " +
+        "reply (string, max 2-3 short sentences, friendly and clear), " +
+        "action (object with type: 'none' | 'log_expense' | 'log_refund' | 'deposit_vault' | 'create_vault' | 'navigate', " +
+        "optional title string, optional category 'Food'|'Leisure'|'Study'|'Transit'|'Essentials', optional channel 'Digital'|'Cash'|'Split'|'Refund', optional amount number in user's display currency, optional vault_name string, optional target number in user's display currency, optional route '/dashboard'|'/tracker'|'/goals'|'/challenges'|'/analytics'|'/settings'|'/profile'|'/about'). " +
+        "Never invent transactions or balances not in context. If user asks to log or deposit without an amount, ask for the amount with action.type='none'.";
+
+      const contents = hist
+        .filter(
+          (h) =>
+            h &&
+            (h.role === "user" || h.role === "model") &&
+            typeof h.text === "string",
+        )
+        .map((h) => ({ role: h.role, parts: [{ text: h.text }] }));
+      contents.push({
+        role: "user",
+        parts: [
+          {
+            text: `${sys}\n\nUser context: ${JSON.stringify(ctx)}\nUser message: ${cleanMsg}`,
+          },
+        ],
+      });
+
+      const up = await fetch(aiUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": aiKey,
+        },
+        body: JSON.stringify({
+          contents,
+          generationConfig: { responseMimeType: "application/json" },
+        }),
+      });
+      if (!up.ok) {
+        return jsonRes(
+          {
+            reply:
+              "I couldn't reach the AI service just now. Try again in a moment.",
+            action: { type: "none" },
+          },
+          502,
+        );
+      }
+
+      const data = await up.json().catch(() => null);
+      const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      let parsed = null;
+      try {
+        parsed = JSON.parse(txt);
+      } catch {
+        return jsonRes(
+          {
+            reply: txt || "Got it, though I had trouble formatting that reply.",
+            action: { type: "none" },
+          },
+          200,
+        );
+      }
+
+      const reply =
+        typeof parsed?.reply === "string" && parsed.reply.trim()
+          ? parsed.reply.trim()
+          : "Done.";
+      const act =
+        parsed?.action && typeof parsed.action === "object"
+          ? parsed.action
+          : { type: "none" };
+      return jsonRes({ reply, action: act }, 200);
     }
 
     return jsonRes({ error: "not_found" }, 404);

@@ -2,6 +2,7 @@ import { Link, ScrollRestoration } from "react-router";
 import BrandLogo from "../components/BrandLogo";
 import CurrencySelect from "../components/CurrencySelect";
 import Icon from "../components/Icon";
+import NavAuthActions from "../components/NavAuthActions";
 import ThemeToggle from "../components/ThemeToggle";
 
 const STACK = [
@@ -81,7 +82,7 @@ export default function AboutPage() {
               to="/dashboard"
               className="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface hover:text-light-primary dark:hover:text-dark-primary"
             >
-              Preview
+              Dashboard
             </Link>
             <Link
               to="/about"
@@ -94,18 +95,7 @@ export default function AboutPage() {
           <div className="flex items-center gap-gutter-sm">
             <CurrencySelect compact />
             <ThemeToggle />
-            <Link
-              to="/auth"
-              className="hidden sm:inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-label text-label-lg hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low"
-            >
-              Sign in
-            </Link>
-            <Link
-              to="/signup"
-              className="inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:bg-light-primary-container"
-            >
-              Get started
-            </Link>
+            <NavAuthActions />
           </div>
         </div>
       </header>

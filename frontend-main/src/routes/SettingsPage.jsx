@@ -4,10 +4,12 @@ import Icon from "../components/Icon";
 import { useCurrency } from "../context/useCurrency";
 import { useLedger } from "../context/useLedger";
 import { CSV_EXPORT_COLUMNS } from "../data/mockData";
+import { downloadEntriesCsv } from "../lib/csvExport";
 
 export default function SettingsPage() {
   const { currency, formatAmount } = useCurrency();
   const {
+    entries,
     mask,
     mock,
     balance,
@@ -91,22 +93,24 @@ export default function SettingsPage() {
             />
           </label>
 
-          <label className="p-gutter-sm rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low flex items-center justify-between gap-gutter-sm cursor-pointer">
-            <div>
-              <p className="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">
-                Use sample dataset
-              </p>
-              <p className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                Preview the workspace before signing in
-              </p>
-            </div>
-            <input
-              type="checkbox"
-              checked={mock}
-              onChange={(e) => updatePrefs({ mock: e.target.checked })}
-              className="h-5 w-5 rounded border-light-outline-variant accent-light-primary dark:accent-dark-primary cursor-pointer"
-            />
-          </label>
+          {!synced ? (
+            <label className="p-gutter-sm rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low flex items-center justify-between gap-gutter-sm cursor-pointer">
+              <div>
+                <p className="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">
+                  Use sample dataset
+                </p>
+                <p className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  Preview the workspace before signing in
+                </p>
+              </div>
+              <input
+                type="checkbox"
+                checked={mock}
+                onChange={(e) => updatePrefs({ mock: e.target.checked })}
+                className="h-5 w-5 rounded border-light-outline-variant accent-light-primary dark:accent-dark-primary cursor-pointer"
+              />
+            </label>
+          ) : null}
         </article>
 
         <article className="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-md">
@@ -159,11 +163,12 @@ export default function SettingsPage() {
           <div className="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs">
             <button
               type="button"
-              onClick={() =>
+              onClick={() => {
+                downloadEntriesCsv(entries, currency);
                 setMsg(
-                  `CSV export (${range}, ${currency.code}) is styled and ready — download logic will be connected next.`,
-                )
-              }
+                  `Exported ${entries.length} ${entries.length === 1 ? "entry" : "entries"} (${range}, ${currency.code}).`,
+                );
+              }}
               className="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:bg-light-primary-container cursor-pointer"
             >
               <Icon name="download" />

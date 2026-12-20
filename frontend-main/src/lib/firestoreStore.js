@@ -3,11 +3,13 @@ import {
   collection,
   deleteDoc,
   doc,
+  getDocs,
   onSnapshot,
   orderBy,
   query,
   serverTimestamp,
   setDoc,
+  updateDoc,
 } from "firebase/firestore";
 import { db } from "./firebase";
 
@@ -32,6 +34,7 @@ export async function addEntryDoc(uid, row) {
     title: row.title,
     meta: row.meta,
     channel: row.channel,
+    category: row.category || "Essentials",
     tag: row.tag,
     tagClass: row.tagClass,
     amount: row.amount,
@@ -80,6 +83,31 @@ export async function addVaultDoc(uid, v) {
     createdAt: serverTimestamp(),
   });
   return ref.id;
+}
+
+export async function updateVaultDoc(uid, id, patch) {
+  if (!db || !uid || !id) return;
+  await updateDoc(doc(db, "users", uid, "vaults", id), {
+    ...patch,
+    updatedAt: serverTimestamp(),
+  });
+}
+
+export async function removeVaultDoc(uid, id) {
+  if (!db || !uid || !id) return;
+  await deleteDoc(doc(db, "users", uid, "vaults", id));
+}
+
+export async function clearUserData(uid) {
+  if (!db || !uid) return;
+  const cols = ["entries", "vaults"];
+  for (const c of cols) {
+    const snap = await getDocs(collection(db, "users", uid, c));
+    await Promise.all(snap.docs.map((d) => deleteDoc(d.ref)));
+  }
+  await deleteDoc(doc(db, "users", uid, "settings", "preferences")).catch(
+    () => {},
+  );
 }
 
 export async function savePrefsDoc(uid, prefs) {

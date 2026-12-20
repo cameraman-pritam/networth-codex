@@ -79,6 +79,12 @@ export const router = createBrowserRouter([
           Component: (await import("./routes/SettingsPage")).default,
         }),
       },
+      {
+        path: "/profile",
+        lazy: async () => ({
+          Component: (await import("./routes/ProfilePage")).default,
+        }),
+      },
     ],
   },
   {

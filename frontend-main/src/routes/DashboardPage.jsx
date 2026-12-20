@@ -5,6 +5,7 @@ import Icon from "../components/Icon";
 import { useAuth } from "../context/useAuth";
 import { useCurrency } from "../context/useCurrency";
 import { useLedger } from "../context/useLedger";
+import { CATEGORY_STYLE, entryCategory } from "../lib/categories";
 import {
   DASHBOARD_FIELD_SPEND,
   DASHBOARD_KPIS,
@@ -17,6 +18,7 @@ export default function DashboardPage() {
   const { formatAmount } = useCurrency();
   const {
     entries,
+    vaults,
     vaultTotal,
     balance,
     monthLabel,
@@ -30,7 +32,44 @@ export default function DashboardPage() {
 
   const greetName = user?.displayName
     ? user.displayName.split(/\s+/)[0]
-    : STUDENT_PROFILE.firstName;
+    : synced
+      ? "there"
+      : STUDENT_PROFILE.firstName;
+
+  let spendItems = DASHBOARD_FIELD_SPEND;
+  let totalOutflowUsd = 121.5;
+  let pacePoints = undefined;
+  if (synced) {
+    const debits = entries.filter((e) => !e.isCredit && (e.amount || 0) > 0);
+    pacePoints = debits
+      .slice(0, 4)
+      .reverse()
+      .map((e, i) => ({
+        label: e.title ? e.title.slice(0, 10) : `#${i + 1}`,
+        amountUsd: e.amount || 0,
+      }));
+    totalOutflowUsd = debits.reduce((s, e) => s + (e.amount || 0), 0);
+    const byCat = {};
+    for (const e of debits) {
+      const cat = entryCategory(e);
+      byCat[cat] = (byCat[cat] || 0) + (e.amount || 0);
+    }
+    const circ = 352;
+    let off = 0;
+    spendItems = Object.entries(byCat).map(([name, amount]) => {
+      const len = totalOutflowUsd > 0 ? (amount / totalOutflowUsd) * circ : 0;
+      const meta = CATEGORY_STYLE[name] || CATEGORY_STYLE.Essentials;
+      const item = {
+        name,
+        amount,
+        ...meta,
+        dash: `${len.toFixed(1)} ${circ}`,
+        offset: -off,
+      };
+      off += len;
+      return item;
+    });
+  }
   const recentRows = synced
     ? entries.slice(0, 5).map((r) => ({
         id: r.id,
@@ -102,10 +141,20 @@ export default function DashboardPage() {
               b = "Setup";
               sub = "Add starting balance";
             }
+          } else if (k.id === "vaults" && synced) {
+            b = vaults.length > 0 ? "Locked" : "Empty";
+            sub = `${vaults.length} active ${vaults.length === 1 ? "vault" : "vaults"}`;
           } else if (k.id === "outflows" && (synced || hasBal)) {
             v = formatAmount(Math.max(0, netSpend));
             if (dailyPace !== null) b = `${formatAmount(dailyPace)}/d`;
+            else if (synced) b = "No cap";
             sub = `${entries.length} recorded ${entries.length === 1 ? "entry" : "entries"}`;
+          } else if (k.id === "streak" && synced) {
+            v = `${entries.length} ${entries.length === 1 ? "Entry" : "Entries"}`;
+            b = hasBal ? "Live" : "Setup";
+            sub = hasBal
+              ? `${daysLeft} days left in month`
+              : "Set balance to track";
           }
 
           return (
@@ -149,15 +198,34 @@ export default function DashboardPage() {
                 Spending pace vs. daily ceiling
               </h2>
               <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                Stayed under {formatAmount(14.06)}/day in 11 of the last 14
-                days.
+                {synced
+                  ? dailyPace !== null
+                    ? `Safe pace: ${formatAmount(dailyPace)}/day for the next ${daysLeft} days.`
+                    : "Set your starting balance to track your daily spending ceiling."
+                  : `Stayed under ${formatAmount(14.06)}/day in 11 of the last 14 days.`}
               </p>
             </div>
             <span className="font-mono text-mono-sm text-light-primary dark:text-mocha-green bg-light-secondary-container dark:bg-mocha-green/15 px-gutter-sm py-gutter-xs rounded-sm tabular-nums shrink-0">
-              {formatAmount(24.5, { showSign: true })} saved
+              {synced
+                ? availBalance !== null
+                  ? `${formatAmount(availBalance)} left`
+                  : "No balance set"
+                : `${formatAmount(24.5, { showSign: true })} saved`}
             </span>
           </header>
-          <RunwayBurnChart />
+          {synced && pacePoints.length === 0 ? (
+            <div className="h-52 flex flex-col items-center justify-center text-center gap-gutter-xs border border-dashed border-light-outline-variant dark:border-dark-outline-variant rounded p-gutter-md">
+              <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                No spending data yet. Log an expense or ask Manny to plot your
+                pace.
+              </p>
+            </div>
+          ) : (
+            <RunwayBurnChart
+              points={pacePoints}
+              ceilingUsd={synced ? dailyPace : 14.06}
+            />
+          )}
         </article>
 
         <article className="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-md">
@@ -173,26 +241,35 @@ export default function DashboardPage() {
             </Link>
           </header>
 
-          <OutflowsDonut segments={DASHBOARD_FIELD_SPEND} />
+          {spendItems.length === 0 ? (
+            <div className="py-gutter-lg text-center font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              No expenses logged yet. Add one in your ledger to see the
+              breakdown.
+            </div>
+          ) : (
+            <>
+              <OutflowsDonut segments={spendItems} totalUsd={totalOutflowUsd} />
 
-          <div className="flex flex-col gap-gutter-sm">
-            {DASHBOARD_FIELD_SPEND.map((item) => (
-              <div
-                key={item.name}
-                className="flex items-center justify-between text-body-md"
-              >
-                <span className="flex items-center gap-gutter-sm font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">
-                  <span
-                    className={`w-3 h-3 rounded-sm inline-block ${item.dotClass}`}
-                  />
-                  {item.name}
-                </span>
-                <span className="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">
-                  {formatAmount(item.amount)}
-                </span>
+              <div className="flex flex-col gap-gutter-sm">
+                {spendItems.map((item) => (
+                  <div
+                    key={item.name}
+                    className="flex items-center justify-between text-body-md"
+                  >
+                    <span className="flex items-center gap-gutter-sm font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">
+                      <span
+                        className={`w-3 h-3 rounded-sm inline-block ${item.dotClass}`}
+                      />
+                      {item.name}
+                    </span>
+                    <span className="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">
+                      {formatAmount(item.amount)}
+                    </span>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
+            </>
+          )}
         </article>
       </section>
 
@@ -239,35 +316,46 @@ export default function DashboardPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
-              {recentRows.map((row) => (
-                <tr
-                  key={row.id}
-                  className="hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low"
-                >
-                  <td className="px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface dark:text-dark-on-surface">
-                    {row.item}
-                  </td>
-                  <td className="px-gutter-md py-gutter-sm">
-                    <span
-                      className={`inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm font-label text-label-sm whitespace-nowrap ${row.badgeClass}`}
-                    >
-                      {row.field}
-                    </span>
-                  </td>
-                  <td className="px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap">
-                    {row.date}
-                  </td>
+              {recentRows.length === 0 ? (
+                <tr>
                   <td
-                    className={`px-gutter-md py-gutter-sm font-mono text-mono-sm text-right tabular-nums whitespace-nowrap ${
-                      row.isCredit
-                        ? "text-success dark:text-mocha-green"
-                        : "text-light-on-surface dark:text-dark-on-surface"
-                    }`}
+                    colSpan={4}
+                    className="px-gutter-md py-gutter-lg text-center font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"
                   >
-                    {formatAmount(row.amount, { showSign: row.isCredit })}
+                    No activity yet. Log an expense or ask Manny to add one.
                   </td>
                 </tr>
-              ))}
+              ) : (
+                recentRows.map((row) => (
+                  <tr
+                    key={row.id}
+                    className="hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low"
+                  >
+                    <td className="px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface dark:text-dark-on-surface">
+                      {row.item}
+                    </td>
+                    <td className="px-gutter-md py-gutter-sm">
+                      <span
+                        className={`inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm font-label text-label-sm whitespace-nowrap ${row.badgeClass}`}
+                      >
+                        {row.field}
+                      </span>
+                    </td>
+                    <td className="px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap">
+                      {row.date}
+                    </td>
+                    <td
+                      className={`px-gutter-md py-gutter-sm font-mono text-mono-sm text-right tabular-nums whitespace-nowrap ${
+                        row.isCredit
+                          ? "text-success dark:text-mocha-green"
+                          : "text-light-on-surface dark:text-dark-on-surface"
+                      }`}
+                    >
+                      {formatAmount(row.amount, { showSign: row.isCredit })}
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>

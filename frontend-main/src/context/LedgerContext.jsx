@@ -1,13 +1,16 @@
 import { useEffect, useState } from "react";
 import { INITIAL_TRACKER_ENTRIES, INITIAL_VAULTS } from "../data/mockData";
+import { inferCategory } from "../lib/categories";
 import {
   addEntryDoc,
   addVaultDoc,
   removeEntryDoc,
+  removeVaultDoc,
   savePrefsDoc,
   subEntries,
   subPrefs,
   subVaults,
+  updateVaultDoc,
 } from "../lib/firestoreStore";
 import { getWasmEngine } from "../lib/wasmEngine";
 import { useAuth } from "./useAuth";
@@ -169,27 +172,40 @@ export function LedgerProvider({ children }) {
 
     const ch = raw.channel;
     const credit = ch === "Refund";
+    const cat = credit
+      ? "Refund"
+      : raw.category && raw.category !== "Auto"
+        ? raw.category
+        : inferCategory(title, ch);
+
     let cls =
       "bg-light-surface-container-low text-light-on-surface dark:bg-dark-surface-container-high dark:text-dark-on-surface";
-    if (ch === "Digital")
+    if (cat === "Food")
       cls =
         "bg-accent-food-bg text-accent-food dark:bg-mocha-peach/15 dark:text-mocha-peach";
-    else if (ch === "Cash")
+    else if (cat === "Study")
       cls =
         "bg-accent-stationery-bg text-accent-stationery dark:bg-mocha-blue/15 dark:text-mocha-blue";
-    else if (ch === "Split")
+    else if (cat === "Leisure")
       cls =
         "bg-accent-leisure-bg text-accent-leisure dark:bg-mocha-mauve/15 dark:text-mocha-mauve";
-    else if (ch === "Refund")
+    else if (cat === "Transit")
+      cls =
+        "bg-accent-transport-bg text-accent-transport dark:bg-mocha-pink/15 dark:text-mocha-pink";
+    else if (cat === "Refund")
       cls =
         "bg-success-bg text-success dark:bg-mocha-green/15 dark:text-mocha-green";
+    else
+      cls =
+        "bg-light-secondary-container text-light-on-secondary-container dark:bg-mocha-teal/15 dark:text-mocha-teal";
 
     const row = {
       id: `t-${Date.now()}`,
       title,
       meta: `${ch} • Added just now`,
       channel: ch,
-      tag: credit ? "Refund" : `${ch} • Logged`,
+      category: cat,
+      tag: credit ? "Refund" : `${cat} • ${ch}`,
       tagClass: cls,
       amount: raw.amount,
       isCredit: credit,
@@ -234,6 +250,66 @@ export function LedgerProvider({ children }) {
       await addVaultDoc(uid, row);
     } else {
       setLocalVaults((prev) => [...prev, row]);
+    }
+  }
+
+  function buildVaultPatch(v, nextCur) {
+    const clamped = Math.max(0, nextCur);
+    const done = clamped >= v.target;
+    return {
+      current: clamped,
+      gapAmount: Math.max(0, v.target - clamped),
+      complete: done,
+      icon: done ? "verified" : "lock",
+      iconBoxClass: done
+        ? "bg-success-bg text-success dark:bg-mocha-green/15 dark:text-mocha-green"
+        : "bg-light-secondary-container text-light-on-secondary-container dark:bg-mocha-mauve/15 dark:text-mocha-mauve",
+      amountClass: done
+        ? "text-success dark:text-mocha-green"
+        : "text-light-primary dark:text-mocha-mauve",
+      barClass: done
+        ? "bg-success dark:bg-mocha-green"
+        : "bg-light-primary dark:bg-gradient-to-r dark:from-dark-primary dark:via-mocha-mauve dark:to-mocha-pink",
+      subtitle: done
+        ? "Goal reached • Unlocked"
+        : v.weeklyAmount
+          ? "Weekly auto-lock enabled"
+          : "Savings vault active",
+      footerLeft: done ? null : "24-hour unlock cooldown active",
+    };
+  }
+
+  async function depositVault(id, usdAmt) {
+    const v = vaults.find((x) => x.id === id);
+    if (!v || usdAmt <= 0) return;
+    const patch = buildVaultPatch(v, (v.current || 0) + usdAmt);
+    if (uid) {
+      await updateVaultDoc(uid, id, patch);
+    } else {
+      setLocalVaults((prev) =>
+        prev.map((x) => (x.id === id ? { ...x, ...patch } : x)),
+      );
+    }
+  }
+
+  async function withdrawVault(id, usdAmt) {
+    const v = vaults.find((x) => x.id === id);
+    if (!v || usdAmt <= 0) return;
+    const patch = buildVaultPatch(v, (v.current || 0) - usdAmt);
+    if (uid) {
+      await updateVaultDoc(uid, id, patch);
+    } else {
+      setLocalVaults((prev) =>
+        prev.map((x) => (x.id === id ? { ...x, ...patch } : x)),
+      );
+    }
+  }
+
+  async function deleteVault(id) {
+    if (uid) {
+      await removeVaultDoc(uid, id);
+    } else {
+      setLocalVaults((prev) => prev.filter((x) => x.id !== id));
     }
   }
 
@@ -304,6 +380,9 @@ export function LedgerProvider({ children }) {
         addEntry,
         deleteEntry,
         addVault,
+        depositVault,
+        withdrawVault,
+        deleteVault,
         saveBalance,
         openBalancePrompt,
         dismissBalancePrompt,

@@ -1,11 +1,30 @@
 import { useState } from "react";
 import Icon from "../components/Icon";
 import { useCurrency } from "../context/useCurrency";
+import { useLedger } from "../context/useLedger";
 import { OPT_DOWN_SCRIPTS } from "../data/mockData";
 
 export default function ChallengesPage() {
   const { formatAmount } = useCurrency();
+  const { vaults, balance, availBalance, dailyPace, synced } = useLedger();
   const [copied, setCopied] = useState(null);
+  const targetVault = synced
+    ? vaults[0]?.name || "your top vault"
+    : "your Goa Winter Trip vault";
+  const pctLeft =
+    synced && balance && balance > 0 && availBalance !== null
+      ? Math.max(0, Math.min(100, Math.round((availBalance / balance) * 100)))
+      : 80;
+  const scripts = synced
+    ? OPT_DOWN_SCRIPTS.map((s) =>
+        s.id === "s1"
+          ? {
+              ...s,
+              quote: `"Keeping things light this month for ${vaults[0]?.name || "my savings goal"}—happy to grab chai near campus instead."`,
+            }
+          : s,
+      )
+    : OPT_DOWN_SCRIPTS;
 
   async function onCopy(item) {
     try {
@@ -36,21 +55,25 @@ export default function ChallengesPage() {
         <article className="bg-light-surface dark:bg-dark-surface border border-light-primary dark:border-mocha-green/50 rounded-md p-gutter-md flex flex-col justify-between gap-gutter-md">
           <div className="flex flex-col gap-gutter-xs">
             <span className="font-mono text-mono-sm text-light-primary dark:text-mocha-green bg-light-secondary-container dark:bg-mocha-green/15 px-gutter-sm py-gutter-xs rounded-sm self-start">
-              ACTIVE STREAK: 12 DAYS
+              {synced
+                ? dailyPace !== null
+                  ? `DAILY PACE: ${formatAmount(dailyPace)}/D`
+                  : "BUDGET GUARDRAIL"
+                : "ACTIVE STREAK: 12 DAYS"}
             </span>
             <h2 className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">
               Quiet delivery weekend
             </h2>
             <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
               Skip delivery apps Friday to Sunday and redirect roughly{" "}
-              {formatAmount(18, { showSign: true, decimals: 0 })} into your Goa
-              Winter Trip vault.
+              {formatAmount(18, { showSign: true, decimals: 0 })} into{" "}
+              {targetVault}.
             </p>
           </div>
           <div className="w-full h-2.5 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high overflow-hidden">
             <div
               className="h-full bg-light-primary dark:bg-gradient-to-r dark:from-dark-primary dark:via-mocha-mauve dark:to-mocha-teal rounded-full"
-              style={{ width: "80%" }}
+              style={{ width: `${pctLeft}%` }}
             />
           </div>
         </article>
@@ -61,12 +84,17 @@ export default function ChallengesPage() {
               WEEKEND CAP
             </span>
             <h2 className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">
-              Friday night limit: {formatAmount(15, { decimals: 0 })}
+              Weekly limit:{" "}
+              {formatAmount(synced && dailyPace !== null ? dailyPace * 2 : 15, {
+                decimals: 0,
+              })}
             </h2>
             <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
               Gentle heads-up if group splits pass{" "}
-              {formatAmount(15, { decimals: 0 })} so next week&apos;s daily pace
-              stays comfortable.
+              {formatAmount(synced && dailyPace !== null ? dailyPace * 2 : 15, {
+                decimals: 0,
+              })}{" "}
+              so next week&apos;s daily pace stays comfortable.
             </p>
           </div>
           <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
@@ -80,7 +108,7 @@ export default function ChallengesPage() {
           Easy ways to say no
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
-          {OPT_DOWN_SCRIPTS.map((s) => {
+          {scripts.map((s) => {
             const flag = copied === s.id;
             return (
               <div

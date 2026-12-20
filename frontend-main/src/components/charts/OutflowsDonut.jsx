@@ -1,7 +1,7 @@
 import { useCurrency } from "../../context/useCurrency";
 import { useTheme } from "../../context/useTheme";
 
-export default function OutflowsDonut({ segments }) {
+export default function OutflowsDonut({ segments, totalUsd = 121.5 }) {
   const { formatAmount } = useCurrency();
   const { theme } = useTheme();
   const dark = theme === "dark";
@@ -44,7 +44,7 @@ export default function OutflowsDonut({ segments }) {
           fontSize="15"
           fontWeight="700"
         >
-          {formatAmount(121.5, { decimals: 0 })}
+          {formatAmount(totalUsd, { decimals: 0 })}
         </text>
         <text
           x="80"

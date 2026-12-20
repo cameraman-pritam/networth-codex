@@ -40,25 +40,22 @@ Endpoints:
 - `GET /health`
 - `POST /api/networth/ai-propose`
 
-### 4. Build & Export the Emscripten WASM Bundle
+### 4. Build & Export the Emscripten WASM Bundles
 
-Compiles the C++20 engine to WebAssembly, runs the Node.js ES-module smoke test (`tests/wasm_smoke.mjs`), and writes the browser-ready artifacts straight into `frontend-main/public/wasm/`:
+Compiles the C++20 engine to WebAssembly, runs the Node.js ES-module smoke test (`tests/wasm_smoke.mjs`), and writes the artifacts directly into `frontend-main/public/wasm/` (`networth_wasm.{js,wasm}`) and `worker/src/wasm/` (`networth_wasm_worker.{js,wasm}`):
 
 ```bash
+docker compose --profile wasm build networth-wasm
 docker compose --profile wasm run --rm networth-wasm
 ```
 
-Generated artifacts in `backend/dist/`:
-- `networth_wasm.js` (ES6 module loader)
-- `networth_wasm.wasm` (WebAssembly binary)
-
-### Rebuilding After Code Changes
+### Rebuilding After C++ Changes
 
 Pass `--build` when C++ source files, tests, or `CMakeLists.txt` change:
 
 ```bash
-docker compose up --build --abort-on-container-exit
-docker compose --profile wasm up --build --abort-on-container-exit
+docker compose --profile test build networth-test && docker compose --profile test run --rm networth-test
+docker compose --profile wasm build networth-wasm && docker compose --profile wasm run --rm networth-wasm
 ```
 
 ## Browser / Frontend Usage

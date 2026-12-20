@@ -1,5 +1,11 @@
 import { useState } from "react";
-import { NavLink, Outlet, ScrollRestoration, useLocation } from "react-router";
+import {
+  Link,
+  NavLink,
+  Outlet,
+  ScrollRestoration,
+  useLocation,
+} from "react-router";
 import { useAuth } from "../context/useAuth";
 import { useCurrency } from "../context/useCurrency";
 import { useLedger } from "../context/useLedger";
@@ -8,6 +14,8 @@ import BalancePrompt from "./BalancePrompt";
 import BrandLogo from "./BrandLogo";
 import CurrencySelect from "./CurrencySelect";
 import Icon from "./Icon";
+import MannyWidget from "./MannyWidget";
+import NavAuthActions from "./NavAuthActions";
 import ThemeToggle from "./ThemeToggle";
 
 export default function AppShell() {
@@ -22,24 +30,28 @@ export default function AppShell() {
     daysLeft,
     vaultTotal,
     showBalancePrompt,
+    synced,
     saveBalance,
     dismissBalancePrompt,
   } = useLedger();
 
-  const label = user?.displayName || STUDENT_PROFILE.name;
-  const init = user?.displayName
-    ? user.displayName
+  const label = user?.displayName || user?.email || STUDENT_PROFILE.name;
+  const srcName = user?.displayName || user?.email || "";
+  const init = srcName
+    ? srcName
         .trim()
-        .split(/\s+/)
+        .split(/[\s@]+/)
         .slice(0, 2)
         .map((p) => p[0]?.toUpperCase() || "")
         .join("")
     : STUDENT_PROFILE.initials;
-  const topVault = vaults[0] || SIDEBAR_VAULT;
-  const topPct = Math.min(
-    100,
-    Math.round((topVault.current / Math.max(1, topVault.target)) * 100),
-  );
+  const topVault = synced ? vaults[0] || null : vaults[0] || SIDEBAR_VAULT;
+  const topPct = topVault
+    ? Math.min(
+        100,
+        Math.round((topVault.current / Math.max(1, topVault.target)) * 100),
+      )
+    : 0;
 
   return (
     <div className="min-h-screen flex flex-col md:flex-row bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background">
@@ -85,20 +97,25 @@ export default function AppShell() {
 
         <div className="hidden md:flex flex-col gap-gutter-sm">
           <div className="rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface p-gutter-sm flex items-center gap-gutter-sm">
-            <div
-              className="w-9 h-9 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center shrink-0 font-title text-title-md"
-              aria-hidden="true"
+            <Link
+              to="/profile"
+              className="flex items-center gap-gutter-sm min-w-0 flex-1 hover:opacity-90"
             >
-              {init}
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface leading-tight truncate">
-                {label}
-              </p>
-              <p className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
-                {user ? "Signed in" : STUDENT_PROFILE.subtitle}
-              </p>
-            </div>
+              <div
+                className="w-9 h-9 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center shrink-0 font-title text-title-md"
+                aria-hidden="true"
+              >
+                {init}
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface leading-tight truncate">
+                  {label}
+                </p>
+                <p className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
+                  {user ? "Signed in" : STUDENT_PROFILE.subtitle}
+                </p>
+              </div>
+            </Link>
             {user ? (
               <button
                 type="button"
@@ -122,7 +139,7 @@ export default function AppShell() {
               </span>
             </div>
             <p className="font-body text-body-md text-light-on-surface dark:text-dark-on-surface truncate">
-              {topVault.name}
+              {topVault ? topVault.name : "No vaults yet"}
             </p>
             <div className="w-full h-2 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high overflow-hidden">
               <div
@@ -131,7 +148,9 @@ export default function AppShell() {
               />
             </div>
             <p className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
-              {formatAmount(topVault.current)} / {formatAmount(topVault.target)}
+              {topVault
+                ? `${formatAmount(topVault.current)} / ${formatAmount(topVault.target)}`
+                : "Create one in Vaults"}
             </p>
           </div>
         </div>
@@ -155,11 +174,16 @@ export default function AppShell() {
           </div>
           <div className="flex items-center gap-gutter-sm shrink-0">
             <span className="hidden lg:inline-flex items-center font-mono text-mono-sm bg-light-secondary-container dark:bg-mocha-teal/15 text-light-on-secondary-container dark:text-mocha-teal px-gutter-sm py-gutter-xs rounded-sm tabular-nums">
-              Runway: {balance !== null ? daysLeft : STUDENT_PROFILE.runwayDays}
-              d
+              Runway:{" "}
+              {synced
+                ? balance !== null
+                  ? `${daysLeft}d`
+                  : "--"
+                : `${STUDENT_PROFILE.runwayDays}d`}
             </span>
             <CurrencySelect compact />
             <ThemeToggle />
+            <NavAuthActions showGuest={false} />
           </div>
         </header>
 
@@ -181,6 +205,7 @@ export default function AppShell() {
         />
       ) : null}
 
+      <MannyWidget />
       <ScrollRestoration />
     </div>
   );

@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
 import {
   createUserWithEmailAndPassword,
+  deleteUser,
+  EmailAuthProvider,
   isSignInWithEmailLink,
   onAuthStateChanged,
+  reauthenticateWithCredential,
   sendSignInLinkToEmail,
   signInWithEmailAndPassword,
   signInWithEmailLink,
@@ -10,6 +13,7 @@ import {
   updateProfile,
 } from "firebase/auth";
 import { auth, firebaseReady } from "../lib/firebase";
+import { clearUserData } from "../lib/firestoreStore";
 import { AuthContext } from "./useAuth";
 
 const MAIL_KEY = "networth-email-for-signin";
@@ -72,6 +76,23 @@ export function AuthProvider({ children }) {
     await signOut(auth);
   }
 
+  async function saveProfileName(fullName) {
+    if (!auth?.currentUser) throw new Error("Not signed in.");
+    await updateProfile(auth.currentUser, { displayName: fullName.trim() });
+    setUser({ ...auth.currentUser });
+  }
+
+  async function deleteAccount(password = "") {
+    if (!auth?.currentUser) throw new Error("Not signed in.");
+    const cur = auth.currentUser;
+    if (password && cur.email) {
+      const cred = EmailAuthProvider.credential(cur.email, password);
+      await reauthenticateWithCredential(cur, cred);
+    }
+    await clearUserData(cur.uid);
+    await deleteUser(cur);
+  }
+
   return (
     <AuthContext
       value={{
@@ -83,6 +104,8 @@ export function AuthProvider({ children }) {
         sendEmailLink,
         completeEmailLink,
         logout,
+        saveProfileName,
+        deleteAccount,
       }}
     >
       {children}

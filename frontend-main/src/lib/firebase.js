@@ -51,3 +51,16 @@ export async function proposeFromNote(text) {
   if (!res.ok || !data) throw new Error("Could not parse note right now.");
   return data;
 }
+
+export async function chatWithManny(payload) {
+  const res = await fetch(`${API_BASE_URL}/api/networth/chat`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json().catch(() => null);
+  if (!res.ok || !data) {
+    throw new Error("Manny is unreachable right now.");
+  }
+  return data;
+}
