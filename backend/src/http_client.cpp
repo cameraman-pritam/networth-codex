@@ -19,11 +19,13 @@ std::size_t write_cb(char *ptr, std::size_t sz, std::size_t n, void *ud) {
 } // namespace
 
 HttpResponse post_json_https(std::string_view url, std::string_view json_body,
-                             std::string_view api_key, long timeout_ms,
+                             std::string_view api_key,
+                             std::string_view content_type,
+                             bool use_goog_key_header, long timeout_ms,
                              int max_retries) noexcept {
   HttpResponse res{};
   if (url.empty()) {
-    res.error = "Empty AI_API_URL";
+    res.error = "Empty URL";
     return res;
   }
 
@@ -36,10 +38,14 @@ HttpResponse post_json_https(std::string_view url, std::string_view json_body,
     }
 
     struct curl_slist *hdrs = nullptr;
-    hdrs = curl_slist_append(hdrs, "Content-Type: application/json");
+    const std::string ct = "Content-Type: " + std::string(content_type);
+    hdrs = curl_slist_append(hdrs, ct.c_str());
+
     std::string auth;
     if (!api_key.empty()) {
-      auth = "Authorization: Bearer " + std::string(api_key);
+      auth = use_goog_key_header
+                 ? "x-goog-api-key: " + std::string(api_key)
+                 : "Authorization: Bearer " + std::string(api_key);
       hdrs = curl_slist_append(hdrs, auth.c_str());
     }
 

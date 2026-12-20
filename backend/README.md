@@ -42,7 +42,7 @@ Endpoints:
 
 ### 4. Build & Export the Emscripten WASM Bundle
 
-Compiles the C++20 engine to WebAssembly, runs the Node.js ES-module smoke test (`tests/wasm_smoke.mjs`), and writes the browser-ready artifacts to `backend/dist/`:
+Compiles the C++20 engine to WebAssembly, runs the Node.js ES-module smoke test (`tests/wasm_smoke.mjs`), and writes the browser-ready artifacts straight into `frontend-main/public/wasm/`:
 
 ```bash
 docker compose --profile wasm run --rm networth-wasm
@@ -70,8 +70,8 @@ import createNetWorthEngine from "./networth_wasm.js";
 
 const engine = await createNetWorthEngine();
 
-const scrubbed = engine.scrubPii("Paid rahul@okaxis from 9876543210");
-console.log(scrubbed.scrubbed_text, scrubbed.pii_leaks_remaining);
+const san = engine.sanitizeNote("Paid 380 for dinner split");
+console.log(san.clean_text, san.unsafe_remaining);
 
 const firewall = engine.evaluateIntentFirewall({
   candidate_amount_minor: 38000,
@@ -102,7 +102,7 @@ The Emscripten build (`CMakeLists.txt`) is tuned for minimal browser overhead:
 
 ## Project Structure
 
-- `src/engine.hpp`, `src/engine.cpp` — Deterministic integer-paise algorithms, PII scrubber (UPI/card/phone/email/OTP), & adaptive closed-loop updates
+- `src/engine.hpp`, `src/engine.cpp` — Deterministic integer-paise algorithms, note sanitizer, & adaptive closed-loop updates
 - `src/ai_bridge.hpp`, `src/ai_bridge.cpp` — Modular AI request builder (`prepare_ai_proposal_request`) & strict JSON/Action-Gate validator (`parse_and_validate_ai_proposal`)
 - `src/http_client.hpp`, `src/http_client.cpp`, `src/server.cpp` — Native `libcurl` HTTPS client & same-origin proxy server (`networth_server`)
 - `src/wasm_bindings.cpp` — Emscripten Embind JS/ES6 bindings + `emscripten_fetch` transport

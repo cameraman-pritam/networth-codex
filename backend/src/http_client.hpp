@@ -1,6 +1,5 @@
 #pragma once
 
-#include <cstdint>
 #include <string>
 #include <string_view>
 
@@ -13,10 +12,11 @@ struct HttpResponse {
   bool ok{false};
 };
 
-[[nodiscard]] HttpResponse post_json_https(std::string_view url,
-                                           std::string_view json_body,
-                                           std::string_view api_key,
-                                           long timeout_ms = 8000,
-                                           int max_retries = 1) noexcept;
+[[nodiscard]] HttpResponse
+post_json_https(std::string_view url, std::string_view json_body,
+                std::string_view api_key,
+                std::string_view content_type = "application/json",
+                bool use_goog_key_header = false, long timeout_ms = 8000,
+                int max_retries = 1) noexcept;
 
 } // namespace networth

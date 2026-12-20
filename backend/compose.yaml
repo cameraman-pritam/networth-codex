@@ -17,10 +17,11 @@ services:
     entrypoint: ["/app/networth_server"]
     ports:
       - "8080:8080"
+    env_file:
+      - path: .env
+        required: false
     environment:
       - PORT=8080
-      - AI_API_URL=${AI_API_URL:-}
-      - AI_API_KEY=${AI_API_KEY:-}
     init: true
 
   networth-test:
@@ -41,5 +42,5 @@ services:
     container_name: networth-wasm
     profiles: ["wasm"]
     volumes:
-      - ./dist:/out
+      - ../frontend-main/public/wasm:/out
     init: true
