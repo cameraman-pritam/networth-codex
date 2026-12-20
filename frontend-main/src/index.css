@@ -200,6 +200,18 @@
   user-select: none;
 }
 
+.no-native-arrow {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+}
+.no-native-arrow::-ms-expand {
+  display: none;
+}
+.no-native-arrow::picker-icon {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

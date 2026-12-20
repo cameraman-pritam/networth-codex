@@ -11,8 +11,8 @@ export default function CurrencySelect({ compact = false }) {
         value={currencyCode}
         onChange={(e) => setCurrencyCode(e.target.value)}
         aria-label="Select display currency"
-        className={`appearance-none rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-mono text-mono-sm cursor-pointer hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low focus:border-light-primary focus:outline-none focus:ring-1 focus:ring-light-primary transition-colors duration-state-change ${
-          compact ? "h-9 pl-gutter-sm pr-7" : "h-10 pl-gutter-md pr-9 w-full"
+        className={`no-native-arrow rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-mono text-mono-sm leading-none py-0 cursor-pointer hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low focus:border-light-primary focus:outline-none focus:ring-1 focus:ring-light-primary transition-colors duration-state-change ${
+          compact ? "h-9 pl-gutter-sm pr-8" : "h-10 pl-gutter-md pr-9 w-full"
         }`}
       >
         {currencies.map((c) => (

@@ -14,22 +14,84 @@ import { useAuth } from "./useAuth";
 import { useCurrency } from "./useCurrency";
 import { LedgerContext } from "./useLedger";
 
+const BAL_KEY = "networth-balance";
+const BAL_MONTH_KEY = "networth-balance-month";
+
+function getCurMonthInfo() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = d.getMonth();
+  const monthKey = `${y}-${String(m + 1).padStart(2, "0")}`;
+  const monthLabel = d.toLocaleString("en-US", {
+    month: "long",
+    year: "numeric",
+  });
+  const totalDays = new Date(y, m + 1, 0).getDate();
+  const daysLeft = Math.max(1, totalDays - d.getDate() + 1);
+  return { monthKey, monthLabel, daysLeft };
+}
+
 export function LedgerProvider({ children }) {
-  const { user } = useAuth();
+  const { user, ready: authReady } = useAuth();
   const { currencyCode, setCurrencyCode } = useCurrency();
   const uid = user?.uid ?? null;
+  const { monthKey, monthLabel, daysLeft } = getCurMonthInfo();
 
   const [localEntries, setLocalEntries] = useState(INITIAL_TRACKER_ENTRIES);
   const [localVaults, setLocalVaults] = useState(INITIAL_VAULTS);
   const [remoteEntries, setRemoteEntries] = useState([]);
   const [remoteVaults, setRemoteVaults] = useState([]);
+  const [localBal, setLocalBal] = useState(() => {
+    try {
+      const raw = localStorage.getItem(BAL_KEY);
+      if (raw !== null) {
+        const n = Number.parseFloat(raw);
+        if (!Number.isNaN(n) && n >= 0) return n;
+      }
+    } catch {}
+    return null;
+  });
+  const [localBalMonth, setLocalBalMonth] = useState(() => {
+    try {
+      return localStorage.getItem(BAL_MONTH_KEY) || "";
+    } catch {}
+    return "";
+  });
+  const [remoteBal, setRemoteBal] = useState(null);
+  const [remoteBalMonth, setRemoteBalMonth] = useState("");
+  const [prefsUid, setPrefsUid] = useState(null);
+  const [balModalOpen, setBalModalOpen] = useState(false);
+  const [dismissKey, setDismissKey] = useState("");
   const [mask, setMask] = useState(true);
   const [mock, setMock] = useState(true);
   const [syncErr, setSyncErr] = useState("");
   const [wasmReady, setWasmReady] = useState(false);
 
-  const entries = uid ? remoteEntries : localEntries;
-  const vaults = uid ? remoteVaults : localVaults;
+  const entries = !authReady ? [] : uid ? remoteEntries : localEntries;
+  const vaults = !authReady ? [] : uid ? remoteVaults : localVaults;
+  const balance = !authReady ? null : uid ? remoteBal : localBal;
+  const balanceMonth = !authReady ? "" : uid ? remoteBalMonth : localBalMonth;
+  const prefsReady = authReady && (!uid || prefsUid === uid);
+  const promptKey = `${uid || "anon"}:${monthKey}`;
+  const needsBalance =
+    prefsReady && (balance === null || balanceMonth !== monthKey);
+  const showBalancePrompt =
+    balModalOpen || (needsBalance && dismissKey !== promptKey);
+
+  const vaultTotal = vaults.reduce((s, v) => s + (v.current || 0), 0);
+  const netSpend = entries.reduce(
+    (s, r) => s + (r.isCredit ? -(r.amount || 0) : r.amount || 0),
+    0,
+  );
+  const availBalance = balance !== null ? balance - netSpend : null;
+  const spendablePool =
+    availBalance !== null ? Math.max(0, availBalance - vaultTotal) : null;
+  const dailyPace =
+    spendablePool !== null
+      ? daysLeft > 0
+        ? spendablePool / daysLeft
+        : spendablePool
+      : null;
 
   useEffect(() => {
     let alive = true;
@@ -68,9 +130,20 @@ export function LedgerProvider({ children }) {
     const u3 = subPrefs(
       uid,
       (p) => {
-        if (typeof p.mask === "boolean") setMask(p.mask);
-        if (typeof p.mock === "boolean") setMock(p.mock);
-        if (p.currencyCode) setCurrencyCode(p.currencyCode);
+        if (p) {
+          if (typeof p.mask === "boolean") setMask(p.mask);
+          if (typeof p.mock === "boolean") setMock(p.mock);
+          if (p.currencyCode) setCurrencyCode(p.currencyCode);
+          if (typeof p.balance === "number") setRemoteBal(p.balance);
+          else setRemoteBal(null);
+          if (typeof p.balanceMonth === "string")
+            setRemoteBalMonth(p.balanceMonth);
+          else setRemoteBalMonth("");
+        } else {
+          setRemoteBal(null);
+          setRemoteBalMonth("");
+        }
+        setPrefsUid(uid);
       },
       onErr,
     );
@@ -164,6 +237,36 @@ export function LedgerProvider({ children }) {
     }
   }
 
+  async function saveBalance(usdAmt) {
+    if (uid) {
+      await savePrefsDoc(uid, {
+        balance: usdAmt,
+        balanceMonth: monthKey,
+        currencyCode,
+      });
+      setRemoteBal(usdAmt);
+      setRemoteBalMonth(monthKey);
+    } else {
+      setLocalBal(usdAmt);
+      setLocalBalMonth(monthKey);
+      try {
+        localStorage.setItem(BAL_KEY, String(usdAmt));
+        localStorage.setItem(BAL_MONTH_KEY, monthKey);
+      } catch {}
+    }
+    setBalModalOpen(false);
+    setDismissKey("");
+  }
+
+  function openBalancePrompt() {
+    setBalModalOpen(true);
+  }
+
+  function dismissBalancePrompt() {
+    setBalModalOpen(false);
+    if (needsBalance) setDismissKey(promptKey);
+  }
+
   async function updatePrefs(next) {
     if (typeof next.mask === "boolean") setMask(next.mask);
     if (typeof next.mock === "boolean") setMock(next.mock);
@@ -181,6 +284,18 @@ export function LedgerProvider({ children }) {
       value={{
         entries,
         vaults,
+        vaultTotal,
+        balance,
+        balanceMonth,
+        monthKey,
+        monthLabel,
+        daysLeft,
+        netSpend,
+        availBalance,
+        spendablePool,
+        dailyPace,
+        needsBalance,
+        showBalancePrompt,
         mask,
         mock,
         syncErr: uid ? syncErr : "",
@@ -189,6 +304,9 @@ export function LedgerProvider({ children }) {
         addEntry,
         deleteEntry,
         addVault,
+        saveBalance,
+        openBalancePrompt,
+        dismissBalancePrompt,
         updatePrefs,
       }}
     >

@@ -84,16 +84,17 @@ export async function addVaultDoc(uid, v) {
 
 export async function savePrefsDoc(uid, prefs) {
   if (!db || !uid) return;
-  await setDoc(
-    doc(db, "users", uid, "settings", "preferences"),
-    {
-      mask: Boolean(prefs.mask),
-      mock: Boolean(prefs.mock),
-      currencyCode: prefs.currencyCode || "INR",
-      updatedAt: serverTimestamp(),
-    },
-    { merge: true },
-  );
+  const patch = { updatedAt: serverTimestamp() };
+  if (typeof prefs.mask === "boolean") patch.mask = prefs.mask;
+  if (typeof prefs.mock === "boolean") patch.mock = prefs.mock;
+  if (prefs.currencyCode) patch.currencyCode = prefs.currencyCode;
+  if (typeof prefs.balance === "number") patch.balance = prefs.balance;
+  if (typeof prefs.balanceMonth === "string")
+    patch.balanceMonth = prefs.balanceMonth;
+
+  await setDoc(doc(db, "users", uid, "settings", "preferences"), patch, {
+    merge: true,
+  });
 }
 
 export function subPrefs(uid, onData, onErr) {
@@ -101,7 +102,7 @@ export function subPrefs(uid, onData, onErr) {
   return onSnapshot(
     doc(db, "users", uid, "settings", "preferences"),
     (snap) => {
-      if (snap.exists()) onData(snap.data());
+      onData(snap.exists() ? snap.data() : null);
     },
     onErr,
   );

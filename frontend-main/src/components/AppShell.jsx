@@ -4,6 +4,7 @@ import { useAuth } from "../context/useAuth";
 import { useCurrency } from "../context/useCurrency";
 import { useLedger } from "../context/useLedger";
 import { NAV_ITEMS, SIDEBAR_VAULT, STUDENT_PROFILE } from "../data/mockData";
+import BalancePrompt from "./BalancePrompt";
 import BrandLogo from "./BrandLogo";
 import CurrencySelect from "./CurrencySelect";
 import Icon from "./Icon";
@@ -14,7 +15,16 @@ export default function AppShell() {
   const loc = useLocation();
   const { user, logout } = useAuth();
   const { formatAmount } = useCurrency();
-  const { vaults } = useLedger();
+  const {
+    vaults,
+    balance,
+    monthLabel,
+    daysLeft,
+    vaultTotal,
+    showBalancePrompt,
+    saveBalance,
+    dismissBalancePrompt,
+  } = useLedger();
 
   const label = user?.displayName || STUDENT_PROFILE.name;
   const init = user?.displayName
@@ -145,7 +155,8 @@ export default function AppShell() {
           </div>
           <div className="flex items-center gap-gutter-sm shrink-0">
             <span className="hidden lg:inline-flex items-center font-mono text-mono-sm bg-light-secondary-container dark:bg-mocha-teal/15 text-light-on-secondary-container dark:text-mocha-teal px-gutter-sm py-gutter-xs rounded-sm tabular-nums">
-              Runway: {STUDENT_PROFILE.runwayDays}d
+              Runway: {balance !== null ? daysLeft : STUDENT_PROFILE.runwayDays}
+              d
             </span>
             <CurrencySelect compact />
             <ThemeToggle />
@@ -156,6 +167,19 @@ export default function AppShell() {
           <Outlet />
         </main>
       </div>
+
+      {showBalancePrompt ? (
+        <BalancePrompt
+          key={`bal-${balance ?? "new"}`}
+          isFirst={balance === null}
+          monthLabel={monthLabel}
+          initialUsd={balance}
+          daysLeft={daysLeft}
+          vaultTotal={vaultTotal}
+          onSave={saveBalance}
+          onSkip={dismissBalancePrompt}
+        />
+      ) : null}
 
       <ScrollRestoration />
     </div>

@@ -6,8 +6,16 @@ import { useLedger } from "../context/useLedger";
 import { CSV_EXPORT_COLUMNS } from "../data/mockData";
 
 export default function SettingsPage() {
-  const { currency } = useCurrency();
-  const { mask, mock, synced, updatePrefs } = useLedger();
+  const { currency, formatAmount } = useCurrency();
+  const {
+    mask,
+    mock,
+    balance,
+    monthLabel,
+    openBalancePrompt,
+    synced,
+    updatePrefs,
+  } = useLedger();
   const [range, setRange] = useState("30d");
   const [msg, setMsg] = useState("");
 
@@ -45,6 +53,24 @@ export default function SettingsPage() {
               Updates amounts across your overview, ledger, vaults, and
               insights.
             </p>
+          </div>
+
+          <div className="p-gutter-sm rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low flex items-center justify-between gap-gutter-sm">
+            <div>
+              <p className="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">
+                Starting balance ({monthLabel})
+              </p>
+              <p className="font-mono text-mono-sm text-light-primary dark:text-mocha-teal tabular-nums">
+                {balance !== null ? formatAmount(balance) : "Not set yet"}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={openBalancePrompt}
+              className="px-gutter-sm py-1.5 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-label text-label-sm cursor-pointer hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high shrink-0"
+            >
+              {balance !== null ? "Edit" : "Set"}
+            </button>
           </div>
 
           <label className="p-gutter-sm rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low flex items-center justify-between gap-gutter-sm cursor-pointer">

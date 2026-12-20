@@ -15,7 +15,18 @@ import {
 export default function DashboardPage() {
   const { user } = useAuth();
   const { formatAmount } = useCurrency();
-  const { entries, vaults, synced } = useLedger();
+  const {
+    entries,
+    vaultTotal,
+    balance,
+    monthLabel,
+    daysLeft,
+    netSpend,
+    availBalance,
+    dailyPace,
+    openBalancePrompt,
+    synced,
+  } = useLedger();
 
   const greetName = user?.displayName
     ? user.displayName.split(/\s+/)[0]
@@ -31,7 +42,6 @@ export default function DashboardPage() {
         isCredit: r.isCredit,
       }))
     : DASHBOARD_RECENT_ENTRIES;
-  const vaultTotal = vaults.reduce((s, v) => s + (v.current || 0), 0);
 
   return (
     <>
@@ -49,11 +59,18 @@ export default function DashboardPage() {
             Good morning, {greetName}
           </h1>
           <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-            Here is where your runway and savings vaults stand for December
-            2026.
+            Here is where your runway and savings vaults stand for {monthLabel}.
           </p>
         </div>
-        <div className="flex items-center gap-gutter-sm">
+        <div className="flex flex-wrap items-center gap-gutter-sm">
+          <button
+            type="button"
+            onClick={openBalancePrompt}
+            className="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low font-label text-label-lg cursor-pointer"
+          >
+            <Icon name="account_balance_wallet" />
+            <span>{balance === null ? "Set balance" : "Update balance"}</span>
+          </button>
           <Link
             to="/tracker"
             className="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-container transition-colors duration-state-change ease-state-change"
@@ -66,12 +83,30 @@ export default function DashboardPage() {
 
       <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
         {DASHBOARD_KPIS.map((k) => {
-          const b = k.badgeText
+          const hasBal = availBalance !== null;
+          let b = k.badgeText
             ? k.badgeText
             : `${formatAmount(k.badgeAmount, { showSign: k.badgeShowSign })}${k.badgeSuffix ?? ""}`;
-          const v = k.valueText
+          let v = k.valueText
             ? k.valueText
             : formatAmount(k.id === "vaults" ? vaultTotal : k.amount);
+          let sub = k.subtitle;
+
+          if (k.id === "balance") {
+            if (hasBal) {
+              v = formatAmount(availBalance);
+              b = `${daysLeft}d left`;
+              sub = `From ${formatAmount(balance)} start`;
+            } else if (synced) {
+              v = "Not set";
+              b = "Setup";
+              sub = "Add starting balance";
+            }
+          } else if (k.id === "outflows" && (synced || hasBal)) {
+            v = formatAmount(Math.max(0, netSpend));
+            if (dailyPace !== null) b = `${formatAmount(dailyPace)}/d`;
+            sub = `${entries.length} recorded ${entries.length === 1 ? "entry" : "entries"}`;
+          }
 
           return (
             <article
@@ -98,7 +133,7 @@ export default function DashboardPage() {
                   {k.title}
                 </h3>
                 <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                  {k.subtitle}
+                  {sub}
                 </p>
               </div>
             </article>
