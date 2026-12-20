@@ -19,3 +19,4 @@ backend/build-wasm/
 !.vscode/extensions.json
 .idea/
 *.log
+*.cache
