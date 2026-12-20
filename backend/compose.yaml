@@ -6,3 +6,41 @@ services:
       target: runtime
     container_name: networth-cpp
     init: true
+
+  networth-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+    container_name: networth-api
+    profiles: ["api"]
+    entrypoint: ["/app/networth_server"]
+    ports:
+      - "8080:8080"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - PORT=8080
+    init: true
+
+  networth-test:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: builder
+    container_name: networth-test
+    profiles: ["test"]
+    command: ["ctest", "--test-dir", "/build", "--output-on-failure"]
+    init: true
+
+  networth-wasm:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: wasm-builder
+    container_name: networth-wasm
+    profiles: ["wasm"]
+    volumes:
+      - ../frontend-main/public/wasm:/out
+    init: true
