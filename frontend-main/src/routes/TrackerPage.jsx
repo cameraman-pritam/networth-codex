@@ -3,6 +3,8 @@ import { Link } from "react-router";
 import Icon from "../components/Icon";
 import { useCurrency } from "../context/useCurrency";
 import { useLedger } from "../context/useLedger";
+import { proposeFromNote } from "../lib/firebase";
+import { getWasmEngine } from "../lib/wasmEngine";
 
 const FILTERS = ["All", "Digital", "Cash", "Split", "Refund"];
 
@@ -15,12 +17,46 @@ export default function TrackerPage() {
   const [ch, setCh] = useState("Digital");
   const [amt, setAmt] = useState("");
   const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState("");
+  const [parsing, setParsing] = useState(false);
+  const [noteMsg, setNoteMsg] = useState("");
   const [expMsg, setExpMsg] = useState(false);
   const [err, setErr] = useState("");
   const panelRef = useRef(null);
 
   const list =
     filt === "All" ? entries : entries.filter((x) => x.channel === filt);
+
+  async function onParseNote(e) {
+    e.preventDefault();
+    if (!note.trim()) return;
+    setParsing(true);
+    setNoteMsg("");
+    setErr("");
+    try {
+      let clean = note.trim();
+      try {
+        const eng = await getWasmEngine();
+        const san = eng.sanitizeNote(clean);
+        if (san.clean_text) clean = san.clean_text;
+      } catch {}
+      const res = await proposeFromNote(clean);
+      setMerch(res.merchant_hint || clean);
+      if (res.intent === "log_refund") setCh("Refund");
+      else if (res.intent === "flag_split") setCh("Split");
+      else setCh("Digital");
+      if (typeof res.amount_paise === "number" && res.amount_paise > 0) {
+        const inr = res.amount_paise / 100;
+        const disp = (inr / 84) * currency.rateFromUsd;
+        setAmt(disp.toFixed(2));
+      }
+      setNoteMsg("Draft filled above — review and click Add entry.");
+    } catch (ex) {
+      setErr(ex?.message || "Could not parse note.");
+    } finally {
+      setParsing(false);
+    }
+  }
 
   async function onAdd(e) {
     e.preventDefault();
@@ -234,21 +270,47 @@ export default function TrackerPage() {
           </div>
         </div>
 
-        <aside className="lg:col-span-4 bg-light-surface dark:bg-dark-surface border border-dashed border-light-outline dark:border-dark-outline rounded-md p-gutter-md flex flex-col gap-gutter-sm text-center items-center">
-          <Icon
-            name="upload_file"
-            className="text-[28px] text-light-primary dark:text-mocha-mauve"
-          />
-          <h2 className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
-            Import CSV or SMS notes
-          </h2>
+        <aside className="lg:col-span-4 bg-light-surface dark:bg-dark-surface border border-dashed border-light-outline dark:border-dark-outline rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+          <div className="flex items-center justify-between gap-gutter-sm">
+            <div className="flex items-center gap-gutter-xs">
+              <Icon
+                name="upload_file"
+                className="text-[22px] text-light-primary dark:text-mocha-mauve"
+              />
+              <h2 className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
+                Quick note parser
+              </h2>
+            </div>
+            <span className="font-mono text-[11px] bg-light-surface-container-low dark:bg-mocha-sky/15 px-gutter-xs py-0.5 rounded-sm border border-light-outline-variant dark:border-mocha-sky/30 dark:text-mocha-sky">
+              On-device first
+            </span>
+          </div>
           <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-            Drop a statement or paste short notes. Handles, long numbers, and
-            code tokens are stripped before parsing.
+            Paste an SMS or short note. Handles, long numbers, and codes are
+            stripped in WASM before AI parsing.
           </p>
-          <span className="font-mono text-mono-sm bg-light-surface-container-low dark:bg-mocha-sky/15 px-gutter-sm py-gutter-xs rounded-sm border border-light-outline-variant dark:border-mocha-sky/30 dark:text-mocha-sky">
-            On-device first
-          </span>
+          <form onSubmit={onParseNote} className="flex flex-col gap-gutter-xs">
+            <textarea
+              rows={3}
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              placeholder="e.g., Paid Rs 180 at Campus Chai ref 9876543210"
+              className="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface px-gutter-sm py-gutter-xs font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary focus:outline-none focus:ring-1 focus:ring-light-primary"
+            />
+            <button
+              type="submit"
+              disabled={parsing || !note.trim()}
+              className="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-light-primary dark:border-mocha-mauve bg-light-secondary-container dark:bg-mocha-mauve/15 text-light-on-secondary-container dark:text-mocha-mauve font-label text-label-sm cursor-pointer disabled:opacity-50"
+            >
+              <Icon name="auto_awesome" className="text-[16px]" />
+              <span>{parsing ? "Parsing..." : "Parse into form"}</span>
+            </button>
+          </form>
+          {noteMsg ? (
+            <p className="font-label text-label-sm text-light-primary dark:text-mocha-teal">
+              {noteMsg}
+            </p>
+          ) : null}
         </aside>
       </section>
 

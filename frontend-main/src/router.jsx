@@ -31,6 +31,14 @@ export const router = createBrowserRouter([
     }),
   },
   {
+    path: "/about",
+    hydrateFallbackElement: <HydrateFallback />,
+    errorElement: <RouteErrorBoundary />,
+    lazy: async () => ({
+      Component: (await import("./routes/AboutPage")).default,
+    }),
+  },
+  {
     Component: AppShell,
     hydrateFallbackElement: <HydrateFallback />,
     errorElement: <RouteErrorBoundary />,

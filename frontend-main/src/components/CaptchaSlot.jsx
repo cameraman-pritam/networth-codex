@@ -26,6 +26,7 @@ export default function CaptchaSlot({
   return (
     <div id={id} className="flex justify-center min-h-[65px]">
       <Turnstile
+        key={`${id}-${theme}`}
         ref={ref}
         siteKey={SITE_KEY}
         options={{

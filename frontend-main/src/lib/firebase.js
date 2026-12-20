@@ -16,7 +16,8 @@ export const app = firebaseReady ? initializeApp(cfg) : null;
 export const auth = app ? getAuth(app) : null;
 export const db = app ? getFirestore(app) : null;
 export const API_BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL || "http://localhost:8080"
+  import.meta.env.VITE_API_BASE_URL ||
+  "https://networth-api.networth-codex.workers.dev"
 ).replace(/\/+$/, "");
 
 export async function verifyTurnstileToken(token) {
@@ -35,7 +36,18 @@ export async function verifyTurnstileToken(token) {
   } catch {
     return {
       ok: false,
-      error: "Verification server unreachable. Start the backend API proxy.",
+      error: "Verification service unreachable. Please try again.",
     };
   }
+}
+
+export async function proposeFromNote(text) {
+  const res = await fetch(`${API_BASE_URL}/api/networth/ai-propose`, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain" },
+    body: text,
+  });
+  const data = await res.json().catch(() => null);
+  if (!res.ok || !data) throw new Error("Could not parse note right now.");
+  return data;
 }

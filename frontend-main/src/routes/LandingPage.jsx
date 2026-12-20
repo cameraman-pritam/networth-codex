@@ -60,6 +60,12 @@ export default function LandingPage() {
             >
               Preview
             </Link>
+            <Link
+              to="/about"
+              className="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface hover:text-light-primary dark:hover:text-dark-primary"
+            >
+              About
+            </Link>
           </nav>
 
           <div className="flex items-center gap-gutter-sm">
@@ -350,9 +356,17 @@ export default function LandingPage() {
           <p className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
             NetWorth &bull; Calm student finance &bull; Multi-currency ready
           </p>
-          <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-            Privacy-first ledger
-          </span>
+          <div className="flex items-center gap-gutter-md">
+            <Link
+              to="/about"
+              className="font-mono text-mono-sm text-light-primary dark:text-dark-primary hover:underline"
+            >
+              About Team Codex
+            </Link>
+            <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              Privacy-first ledger
+            </span>
+          </div>
         </div>
       </footer>
 
