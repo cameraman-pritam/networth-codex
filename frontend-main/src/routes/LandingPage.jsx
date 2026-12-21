@@ -133,7 +133,7 @@ export default function LandingPage() {
                   to="/dashboard"
                   className="inline-flex items-center gap-gutter-sm px-gutter-lg py-3 rounded bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-lg hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-state-change"
                 >
-                  Explore dashboard
+                  Try live demo (no login)
                 </Link>
               </div>
 

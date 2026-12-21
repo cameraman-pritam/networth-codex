@@ -2,7 +2,6 @@ import { Link } from "react-router";
 import Icon from "../components/Icon";
 import { useCurrency } from "../context/useCurrency";
 import { useLedger } from "../context/useLedger";
-import { ANALYTICS_CARDS, EVAL_STRIP_ITEMS } from "../data/mockData";
 import { CATEGORY_STYLE, entryCategory } from "../lib/categories";
 
 const CH_STYLE = {
@@ -86,61 +85,57 @@ export default function AnalyticsPage() {
   );
   const freePct = Math.max(0, 100 - spendPct - vaultPct);
 
-  const stripItems = synced
-    ? [
-        {
-          id: "e1",
-          label: "Cloud records",
-          value: `${entries.length} entries • ${vaults.length} vaults`,
-          valueClass: "text-success dark:text-mocha-green",
-        },
-        {
-          id: "e2",
-          label: "Local PII guard",
-          value: mask ? "Active (on-device)" : "Paused",
-          valueClass: "text-success dark:text-mocha-teal",
-        },
-        {
-          id: "e3",
-          label: "WASM engine",
-          value: wasmReady ? "Ready (C++20)" : "Loading",
-          valueClass: "text-light-on-surface dark:text-mocha-lavender",
-        },
-      ]
-    : EVAL_STRIP_ITEMS;
+  const stripItems = [
+    {
+      id: "e1",
+      label: synced ? "Cloud records" : "Demo records",
+      value: `${entries.length} entries • ${vaults.length} vaults`,
+      valueClass: "text-success dark:text-mocha-green",
+    },
+    {
+      id: "e2",
+      label: "Local PII guard",
+      value: mask ? "Active (on-device)" : "Paused",
+      valueClass: "text-success dark:text-mocha-teal",
+    },
+    {
+      id: "e3",
+      label: "WASM engine",
+      value: wasmReady ? "Ready (C++20)" : "Loading",
+      valueClass: "text-light-on-surface dark:text-mocha-lavender",
+    },
+  ];
 
-  const cards = synced
-    ? [
-        {
-          id: "a1",
-          kicker: "RECORDED OUTFLOWS",
-          kickerClass: "text-accent-food dark:text-mocha-peach",
-          valueText: formatAmount(Math.max(0, netSpend)),
-          desc:
-            totalCredit > 0
-              ? `${formatAmount(totalDebit)} spent minus ${formatAmount(totalCredit)} refunded.`
-              : `Across ${debits.length} debit ${debits.length === 1 ? "entry" : "entries"} this month.`,
-        },
-        {
-          id: "a2",
-          kicker: "PROTECTED VAULTS",
-          kickerClass: "text-accent-leisure dark:text-mocha-mauve",
-          valueText: formatAmount(vaultTotal),
-          desc: `${vaults.length} active ${vaults.length === 1 ? "vault" : "vaults"} ring-fenced from daily spend.`,
-        },
-        {
-          id: "a3",
-          kicker: "SAFE DAILY PACE",
-          kickerClass: "text-accent-stationery dark:text-mocha-sky",
-          valueText:
-            dailyPace !== null ? `${formatAmount(dailyPace)}/d` : "Not set",
-          desc:
-            dailyPace !== null
-              ? `${formatAmount(spendablePool || 0)} spendable across ${daysLeft} days left.`
-              : "Set your monthly starting balance to compute your daily ceiling.",
-        },
-      ]
-    : ANALYTICS_CARDS;
+  const cards = [
+    {
+      id: "a1",
+      kicker: "RECORDED OUTFLOWS",
+      kickerClass: "text-accent-food dark:text-mocha-peach",
+      valueText: formatAmount(Math.max(0, netSpend)),
+      desc:
+        totalCredit > 0
+          ? `${formatAmount(totalDebit)} spent minus ${formatAmount(totalCredit)} refunded.`
+          : `Across ${debits.length} debit ${debits.length === 1 ? "entry" : "entries"} this month.`,
+    },
+    {
+      id: "a2",
+      kicker: "PROTECTED VAULTS",
+      kickerClass: "text-accent-leisure dark:text-mocha-mauve",
+      valueText: formatAmount(vaultTotal),
+      desc: `${vaults.length} active ${vaults.length === 1 ? "vault" : "vaults"} ring-fenced from daily spend.`,
+    },
+    {
+      id: "a3",
+      kicker: "SAFE DAILY PACE",
+      kickerClass: "text-accent-stationery dark:text-mocha-sky",
+      valueText:
+        dailyPace !== null ? `${formatAmount(dailyPace)}/d` : "Not set",
+      desc:
+        dailyPace !== null
+          ? `${formatAmount(spendablePool || 0)} spendable across ${daysLeft} days left.`
+          : "Set your monthly starting balance to compute your daily ceiling.",
+    },
+  ];
 
   const tips = [];
   if (synced && balance === null) {

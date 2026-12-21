@@ -6,12 +6,7 @@ import { useAuth } from "../context/useAuth";
 import { useCurrency } from "../context/useCurrency";
 import { useLedger } from "../context/useLedger";
 import { CATEGORY_STYLE, entryCategory } from "../lib/categories";
-import {
-  DASHBOARD_FIELD_SPEND,
-  DASHBOARD_KPIS,
-  DASHBOARD_RECENT_ENTRIES,
-  STUDENT_PROFILE,
-} from "../data/mockData";
+import { DASHBOARD_KPIS, STUDENT_PROFILE } from "../data/mockData";
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -36,51 +31,45 @@ export default function DashboardPage() {
       ? "there"
       : STUDENT_PROFILE.firstName;
 
-  let spendItems = DASHBOARD_FIELD_SPEND;
-  let totalOutflowUsd = 121.5;
-  let pacePoints = undefined;
-  if (synced) {
-    const debits = entries.filter((e) => !e.isCredit && (e.amount || 0) > 0);
-    pacePoints = debits
-      .slice(0, 4)
-      .reverse()
-      .map((e, i) => ({
-        label: e.title ? e.title.slice(0, 10) : `#${i + 1}`,
-        amountUsd: e.amount || 0,
-      }));
-    totalOutflowUsd = debits.reduce((s, e) => s + (e.amount || 0), 0);
-    const byCat = {};
-    for (const e of debits) {
-      const cat = entryCategory(e);
-      byCat[cat] = (byCat[cat] || 0) + (e.amount || 0);
-    }
-    const circ = 352;
-    let off = 0;
-    spendItems = Object.entries(byCat).map(([name, amount]) => {
-      const len = totalOutflowUsd > 0 ? (amount / totalOutflowUsd) * circ : 0;
-      const meta = CATEGORY_STYLE[name] || CATEGORY_STYLE.Essentials;
-      const item = {
-        name,
-        amount,
-        ...meta,
-        dash: `${len.toFixed(1)} ${circ}`,
-        offset: -off,
-      };
-      off += len;
-      return item;
-    });
+  const debits = entries.filter((e) => !e.isCredit && (e.amount || 0) > 0);
+  const pacePoints = debits
+    .slice(0, 4)
+    .reverse()
+    .map((e, i) => ({
+      label: e.title ? e.title.slice(0, 10) : `#${i + 1}`,
+      amountUsd: e.amount || 0,
+    }));
+  const totalOutflowUsd = debits.reduce((s, e) => s + (e.amount || 0), 0);
+  const byCat = {};
+  for (const e of debits) {
+    const cat = entryCategory(e);
+    byCat[cat] = (byCat[cat] || 0) + (e.amount || 0);
   }
-  const recentRows = synced
-    ? entries.slice(0, 5).map((r) => ({
-        id: r.id,
-        item: r.title,
-        field: r.tag,
-        badgeClass: r.tagClass,
-        date: r.meta,
-        amount: r.amount,
-        isCredit: r.isCredit,
-      }))
-    : DASHBOARD_RECENT_ENTRIES;
+  const circ = 352;
+  let off = 0;
+  const spendItems = Object.entries(byCat).map(([name, amount]) => {
+    const len = totalOutflowUsd > 0 ? (amount / totalOutflowUsd) * circ : 0;
+    const meta = CATEGORY_STYLE[name] || CATEGORY_STYLE.Essentials;
+    const item = {
+      name,
+      amount,
+      ...meta,
+      dash: `${len.toFixed(1)} ${circ}`,
+      offset: -off,
+    };
+    off += len;
+    return item;
+  });
+
+  const recentRows = entries.slice(0, 5).map((r) => ({
+    id: r.id,
+    item: r.title,
+    field: r.tag,
+    badgeClass: r.tagClass,
+    date: r.meta,
+    amount: r.amount,
+    isCredit: r.isCredit,
+  }));
 
   return (
     <>
@@ -91,7 +80,7 @@ export default function DashboardPage() {
               Overview
             </span>
             <span className="font-mono text-mono-sm bg-light-surface dark:bg-mocha-teal/15 border border-light-outline-variant dark:border-mocha-teal/30 px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-variant dark:text-mocha-teal">
-              {synced ? "Cloud synced" : "Sample data"}
+              {synced ? "Cloud synced" : "Live demo (no login)"}
             </span>
           </div>
           <h1 className="font-display text-display-lg-mobile md:text-display-lg text-light-on-background dark:text-dark-on-background">
@@ -136,20 +125,20 @@ export default function DashboardPage() {
               v = formatAmount(availBalance);
               b = `${daysLeft}d left`;
               sub = `From ${formatAmount(balance)} start`;
-            } else if (synced) {
+            } else {
               v = "Not set";
               b = "Setup";
               sub = "Add starting balance";
             }
-          } else if (k.id === "vaults" && synced) {
+          } else if (k.id === "vaults") {
             b = vaults.length > 0 ? "Locked" : "Empty";
             sub = `${vaults.length} active ${vaults.length === 1 ? "vault" : "vaults"}`;
-          } else if (k.id === "outflows" && (synced || hasBal)) {
+          } else if (k.id === "outflows") {
             v = formatAmount(Math.max(0, netSpend));
             if (dailyPace !== null) b = `${formatAmount(dailyPace)}/d`;
-            else if (synced) b = "No cap";
+            else b = "No cap";
             sub = `${entries.length} recorded ${entries.length === 1 ? "entry" : "entries"}`;
-          } else if (k.id === "streak" && synced) {
+          } else if (k.id === "streak") {
             v = `${entries.length} ${entries.length === 1 ? "Entry" : "Entries"}`;
             b = hasBal ? "Live" : "Setup";
             sub = hasBal
@@ -198,22 +187,18 @@ export default function DashboardPage() {
                 Spending pace vs. daily ceiling
               </h2>
               <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                {synced
-                  ? dailyPace !== null
-                    ? `Safe pace: ${formatAmount(dailyPace)}/day for the next ${daysLeft} days.`
-                    : "Set your starting balance to track your daily spending ceiling."
-                  : `Stayed under ${formatAmount(14.06)}/day in 11 of the last 14 days.`}
+                {dailyPace !== null
+                  ? `Safe pace: ${formatAmount(dailyPace)}/day for the next ${daysLeft} days.`
+                  : "Set your starting balance to track your daily spending ceiling."}
               </p>
             </div>
             <span className="font-mono text-mono-sm text-light-primary dark:text-mocha-green bg-light-secondary-container dark:bg-mocha-green/15 px-gutter-sm py-gutter-xs rounded-sm tabular-nums shrink-0">
-              {synced
-                ? availBalance !== null
-                  ? `${formatAmount(availBalance)} left`
-                  : "No balance set"
-                : `${formatAmount(24.5, { showSign: true })} saved`}
+              {availBalance !== null
+                ? `${formatAmount(availBalance)} left`
+                : "No balance set"}
             </span>
           </header>
-          {synced && pacePoints.length === 0 ? (
+          {pacePoints.length === 0 ? (
             <div className="h-52 flex flex-col items-center justify-center text-center gap-gutter-xs border border-dashed border-light-outline-variant dark:border-dark-outline-variant rounded p-gutter-md">
               <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
                 No spending data yet. Log an expense or ask Manny to plot your
@@ -221,10 +206,7 @@ export default function DashboardPage() {
               </p>
             </div>
           ) : (
-            <RunwayBurnChart
-              points={pacePoints}
-              ceilingUsd={synced ? dailyPace : 14.06}
-            />
+            <RunwayBurnChart points={pacePoints} ceilingUsd={dailyPace} />
           )}
         </article>
 

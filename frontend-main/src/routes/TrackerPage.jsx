@@ -108,7 +108,7 @@ export default function TrackerPage() {
               Ledger
             </span>
             <span className="font-mono text-mono-sm bg-light-secondary-container dark:bg-mocha-lavender/15 text-light-on-secondary-container dark:text-mocha-lavender px-gutter-sm py-gutter-xs rounded-sm">
-              {synced ? "Cloud synced" : "Sample preview"}
+              {synced ? "Cloud synced" : "Demo workspace"}
             </span>
             {wasmReady ? (
               <span className="font-mono text-mono-sm bg-success-bg text-success dark:bg-mocha-teal/15 dark:text-mocha-teal px-gutter-sm py-gutter-xs rounded-sm">
@@ -361,11 +361,9 @@ export default function TrackerPage() {
             Quick trade-off check
           </h2>
           <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-            {synced
-              ? dailyPace && dailyPace > 0
-                ? `A ${formatAmount(12)} non-essential purchase today uses about ${(12 / dailyPace).toFixed(2)} days of your daily pace${vaults[0] ? ` and could fund ${vaults[0].name}` : ""}.`
-                : "Set your starting balance on Overview to see how purchases affect your daily pace."
-              : `A ${formatAmount(12)} non-essential purchase today trims your runway by about 0.85 days and nudges Goa Winter Trip back by 2 days.`}
+            {dailyPace && dailyPace > 0
+              ? `A ${formatAmount(12)} non-essential purchase today uses about ${(12 / dailyPace).toFixed(2)} days of your daily pace${vaults[0] ? ` and could fund ${vaults[0].name}` : ""}.`
+              : "Set your starting balance on Overview to see how purchases affect your daily pace."}
           </p>
         </div>
         <Link

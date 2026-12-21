@@ -9,7 +9,7 @@ import {
 import { useAuth } from "../context/useAuth";
 import { useCurrency } from "../context/useCurrency";
 import { useLedger } from "../context/useLedger";
-import { NAV_ITEMS, SIDEBAR_VAULT, STUDENT_PROFILE } from "../data/mockData";
+import { NAV_ITEMS, STUDENT_PROFILE } from "../data/mockData";
 import BalancePrompt from "./BalancePrompt";
 import BrandLogo from "./BrandLogo";
 import CurrencySelect from "./CurrencySelect";
@@ -33,6 +33,7 @@ export default function AppShell() {
     synced,
     saveBalance,
     dismissBalancePrompt,
+    resetDemo,
   } = useLedger();
 
   const label = user?.displayName || user?.email || STUDENT_PROFILE.name;
@@ -45,7 +46,7 @@ export default function AppShell() {
         .map((p) => p[0]?.toUpperCase() || "")
         .join("")
     : STUDENT_PROFILE.initials;
-  const topVault = synced ? vaults[0] || null : vaults[0] || SIDEBAR_VAULT;
+  const topVault = vaults[0] || null;
   const topPct = topVault
     ? Math.min(
         100,
@@ -112,7 +113,7 @@ export default function AppShell() {
                   {label}
                 </p>
                 <p className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
-                  {user ? "Signed in" : STUDENT_PROFILE.subtitle}
+                  {user ? "Signed in" : "Demo workspace"}
                 </p>
               </div>
             </Link>
@@ -173,13 +174,19 @@ export default function AppShell() {
             </span>
           </div>
           <div className="flex items-center gap-gutter-sm shrink-0">
+            {!synced ? (
+              <button
+                type="button"
+                onClick={resetDemo}
+                title="Reset demo data to defaults"
+                className="hidden sm:inline-flex items-center gap-1 font-mono text-[11px] bg-light-surface-container-low dark:bg-mocha-mauve/15 border border-light-outline-variant dark:border-mocha-mauve/35 text-light-on-surface-variant dark:text-mocha-mauve px-gutter-sm py-gutter-xs rounded-sm cursor-pointer hover:opacity-90"
+              >
+                <Icon name="restart_alt" className="text-[14px]" />
+                <span>Reset demo</span>
+              </button>
+            ) : null}
             <span className="hidden lg:inline-flex items-center font-mono text-mono-sm bg-light-secondary-container dark:bg-mocha-teal/15 text-light-on-secondary-container dark:text-mocha-teal px-gutter-sm py-gutter-xs rounded-sm tabular-nums">
-              Runway:{" "}
-              {synced
-                ? balance !== null
-                  ? `${daysLeft}d`
-                  : "--"
-                : `${STUDENT_PROFILE.runwayDays}d`}
+              Runway: {balance !== null ? `${daysLeft}d` : "--"}
             </span>
             <CurrencySelect compact />
             <ThemeToggle />

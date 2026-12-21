@@ -19,6 +19,20 @@ import { LedgerContext } from "./useLedger";
 
 const BAL_KEY = "networth-balance";
 const BAL_MONTH_KEY = "networth-balance-month";
+const DEMO_ENTRIES_KEY = "networth-demo-entries";
+const DEMO_VAULTS_KEY = "networth-demo-vaults";
+const DEMO_DEFAULT_BAL = 435.7;
+
+function readJson(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch {}
+  return fallback;
+}
 
 function getCurMonthInfo() {
   const d = new Date();
@@ -40,8 +54,12 @@ export function LedgerProvider({ children }) {
   const uid = user?.uid ?? null;
   const { monthKey, monthLabel, daysLeft } = getCurMonthInfo();
 
-  const [localEntries, setLocalEntries] = useState(INITIAL_TRACKER_ENTRIES);
-  const [localVaults, setLocalVaults] = useState(INITIAL_VAULTS);
+  const [localEntries, setLocalEntries] = useState(() =>
+    readJson(DEMO_ENTRIES_KEY, INITIAL_TRACKER_ENTRIES),
+  );
+  const [localVaults, setLocalVaults] = useState(() =>
+    readJson(DEMO_VAULTS_KEY, INITIAL_VAULTS),
+  );
   const [remoteEntries, setRemoteEntries] = useState([]);
   const [remoteVaults, setRemoteVaults] = useState([]);
   const [localBal, setLocalBal] = useState(() => {
@@ -52,13 +70,13 @@ export function LedgerProvider({ children }) {
         if (!Number.isNaN(n) && n >= 0) return n;
       }
     } catch {}
-    return null;
+    return DEMO_DEFAULT_BAL;
   });
   const [localBalMonth, setLocalBalMonth] = useState(() => {
     try {
-      return localStorage.getItem(BAL_MONTH_KEY) || "";
+      return localStorage.getItem(BAL_MONTH_KEY) || monthKey;
     } catch {}
-    return "";
+    return monthKey;
   });
   const [remoteBal, setRemoteBal] = useState(null);
   const [remoteBalMonth, setRemoteBalMonth] = useState("");
@@ -215,7 +233,13 @@ export function LedgerProvider({ children }) {
     if (uid) {
       await addEntryDoc(uid, row);
     } else {
-      setLocalEntries((prev) => [row, ...prev]);
+      setLocalEntries((prev) => {
+        const next = [row, ...prev];
+        try {
+          localStorage.setItem(DEMO_ENTRIES_KEY, JSON.stringify(next));
+        } catch {}
+        return next;
+      });
     }
   }
 
@@ -223,7 +247,13 @@ export function LedgerProvider({ children }) {
     if (uid) {
       await removeEntryDoc(uid, id);
     } else {
-      setLocalEntries((prev) => prev.filter((x) => x.id !== id));
+      setLocalEntries((prev) => {
+        const next = prev.filter((x) => x.id !== id);
+        try {
+          localStorage.setItem(DEMO_ENTRIES_KEY, JSON.stringify(next));
+        } catch {}
+        return next;
+      });
     }
   }
 
@@ -249,7 +279,13 @@ export function LedgerProvider({ children }) {
     if (uid) {
       await addVaultDoc(uid, row);
     } else {
-      setLocalVaults((prev) => [...prev, row]);
+      setLocalVaults((prev) => {
+        const next = [...prev, row];
+        try {
+          localStorage.setItem(DEMO_VAULTS_KEY, JSON.stringify(next));
+        } catch {}
+        return next;
+      });
     }
   }
 
@@ -286,9 +322,13 @@ export function LedgerProvider({ children }) {
     if (uid) {
       await updateVaultDoc(uid, id, patch);
     } else {
-      setLocalVaults((prev) =>
-        prev.map((x) => (x.id === id ? { ...x, ...patch } : x)),
-      );
+      setLocalVaults((prev) => {
+        const next = prev.map((x) => (x.id === id ? { ...x, ...patch } : x));
+        try {
+          localStorage.setItem(DEMO_VAULTS_KEY, JSON.stringify(next));
+        } catch {}
+        return next;
+      });
     }
   }
 
@@ -299,9 +339,13 @@ export function LedgerProvider({ children }) {
     if (uid) {
       await updateVaultDoc(uid, id, patch);
     } else {
-      setLocalVaults((prev) =>
-        prev.map((x) => (x.id === id ? { ...x, ...patch } : x)),
-      );
+      setLocalVaults((prev) => {
+        const next = prev.map((x) => (x.id === id ? { ...x, ...patch } : x));
+        try {
+          localStorage.setItem(DEMO_VAULTS_KEY, JSON.stringify(next));
+        } catch {}
+        return next;
+      });
     }
   }
 
@@ -309,8 +353,27 @@ export function LedgerProvider({ children }) {
     if (uid) {
       await removeVaultDoc(uid, id);
     } else {
-      setLocalVaults((prev) => prev.filter((x) => x.id !== id));
+      setLocalVaults((prev) => {
+        const next = prev.filter((x) => x.id !== id);
+        try {
+          localStorage.setItem(DEMO_VAULTS_KEY, JSON.stringify(next));
+        } catch {}
+        return next;
+      });
     }
+  }
+
+  function resetDemo() {
+    setLocalEntries(INITIAL_TRACKER_ENTRIES);
+    setLocalVaults(INITIAL_VAULTS);
+    setLocalBal(DEMO_DEFAULT_BAL);
+    setLocalBalMonth(monthKey);
+    try {
+      localStorage.removeItem(DEMO_ENTRIES_KEY);
+      localStorage.removeItem(DEMO_VAULTS_KEY);
+      localStorage.removeItem(BAL_KEY);
+      localStorage.removeItem(BAL_MONTH_KEY);
+    } catch {}
   }
 
   async function saveBalance(usdAmt) {
@@ -386,6 +449,7 @@ export function LedgerProvider({ children }) {
         saveBalance,
         openBalancePrompt,
         dismissBalancePrompt,
+        resetDemo,
         updatePrefs,
       }}
     >

@@ -75,7 +75,7 @@ export default function GoalsPage() {
             Vaults
           </span>
           <span className="font-mono text-mono-sm bg-light-secondary-container dark:bg-mocha-lavender/15 text-light-on-secondary-container dark:text-mocha-lavender px-gutter-sm py-gutter-xs rounded-sm">
-            {synced ? "Cloud synced" : "Cooldown lock active"}
+            {synced ? "Cloud synced" : "Demo workspace • Cooldown active"}
           </span>
         </div>
         <h1 className="font-display text-display-lg-mobile md:text-display-lg text-light-on-background dark:text-dark-on-background">
@@ -220,11 +220,10 @@ export default function GoalsPage() {
             })
           )}
 
-          {!synced || totalGap > 0 ? (
+          {totalGap > 0 ? (
             <article className="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm">
               <h2 className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">
-                Ways to close the{" "}
-                {formatAmount(synced ? totalGap : 55, { decimals: 0 })} gap
+                Ways to close the {formatAmount(totalGap, { decimals: 0 })} gap
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
                 {MICRO_EARN_IDEAS.map((x) => (

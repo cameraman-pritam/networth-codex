@@ -15,6 +15,7 @@ export default function SettingsPage() {
     balance,
     monthLabel,
     openBalancePrompt,
+    resetDemo,
     synced,
     updatePrefs,
   } = useLedger();
@@ -191,6 +192,18 @@ export default function SettingsPage() {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-gutter-sm shrink-0">
+            {!synced ? (
+              <button
+                type="button"
+                onClick={() => {
+                  resetDemo();
+                  setMsg("Demo workspace reset to initial sample state.");
+                }}
+                className="px-gutter-md py-gutter-sm rounded bg-light-secondary-container dark:bg-mocha-mauve/15 text-light-on-secondary-container dark:text-mocha-mauve font-label text-label-lg cursor-pointer"
+              >
+                Reset demo data
+              </button>
+            ) : null}
             <button
               type="button"
               onClick={() => {
