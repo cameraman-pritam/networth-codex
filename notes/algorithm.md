@@ -39,11 +39,11 @@
 
 ### 4.1 Core Ledger & Net Balance Engine
 
-* **Arguments:** `opening_balance` (minor), `tx_amount[i]` (minor), `tx_channel[i]` (`UPI | CASH | CARD | SPLIT | REFUND`), `tx_status[i]` (`SETTLED | PENDING | REVERSED`), `refund_parent_id[i]`, `vault_balance[v]` (minor), `include_pending` (bool).
+* **Arguments:** `opening_balance` (minor), `tx_amount[i]` (minor), `tx_dedupe_key[i]` (opaque), `tx_channel[i]` (`DIGITAL | CASH | SPLIT | REFUND`), `tx_status[i]` (`SETTLED | PENDING | REVERSED`), `refund_parent_id[i]`, `vault_balance[v]` (minor), `include_pending` (bool).
 * **Operations:**
-1. Deduplicate by `(source, external_ref_or_hash)`; drop `REVERSED` (and `PENDING` if `include_pending = false`).
+1. Deduplicate by opaque `dedupe_key`; drop `REVERSED` (and `PENDING` if `include_pending = false`). No bank refs, UPI IDs, card numbers, or contact info are stored.
 2. Cap linked refunds at `min(refund_amount, remaining_unrefunded(parent_debit))`. Track linked refunds separately from *income* so analytics charts show clean *net spend*.
-3. `net_worth_cash = opening_balance + total_inflows - total_outflows`
+3. `net_worth_cash = opening_balance + total_inflows - net_spend`
 4. `liquid_spendable = net_worth_cash - sum(vault_balance[v])`
 
 
@@ -119,11 +119,11 @@
 
 * **Used For:** Surfacing recurring micro-charges and annualized drag in `/analytics`.
 
-### 4.8 Pre-Call PII Scrubber & Eval Harness
+### 4.8 Data-Minimization Note Gate & Eval Harness
 
-* **Arguments:** `raw_payload` (UTF-8), `ruleset_version`, `latency_ms`, `latency_budget_ms`, `schema_valid` (bool), `pii_leaks_found` (count).
-* **Operations:** Deterministic regex + **Luhn (mod-10)** masking (`[REDACTED_UPI]`, `[REDACTED_CARD]`, `[REDACTED_PHONE]`, `[REDACTED_EMAIL]`); assert `pii_leaks_found == 0`; log `pass_rate` and `p95_latency_ms`.
-* **Used For:** Gating every outbound LLM call and powering the `/analytics` eval strip.
+* **Arguments:** `raw_text` (UTF-8), `latency_ms`, `latency_budget_ms`, `schema_valid` (bool), `unsafe_found` (count).
+* **Operations:** Deterministic token filter strips any `@`-handle, digit run of 8+ digits, and `otp`/`pin`/`code` secrets before any note enters storage or leaves for the AI API (no confidential data types are retained or counted individually). Assert `unsafe_found == 0`; log `pass_rate` and `p95_latency_ms`.
+* **Used For:** Gating every outbound AI request and powering the `/analytics` eval strip.
 
 ---
 
